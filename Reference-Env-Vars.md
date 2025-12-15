@@ -1,6 +1,6 @@
 # 环境变量速查
 
-更完整的解释请先阅读：[配置与环境变量](../guide/configuration.md)。
+更完整的解释请先阅读：[配置与环境变量](Guide-Configuration)。
 
 ## 必填（最小可运行）
 

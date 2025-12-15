@@ -4,17 +4,17 @@
 
 ## 导航
 
-- [指南](guide/index.md)
-- [API](api/index.md)
-- [参考](reference/index.md)
-- [运维](operations/docker-compose.md)
-- [更新日志](changelog.md)
+- [指南](Guide)
+- [API](API)
+- [参考](Reference)
+- [运维](Operations)
+- [更新日志](Changelog)
 
 命令相关的详细指南：
 
-- [群组管理命令使用指南（基础）](guide/commands/group-management-basic.md)
-- [群组管理命令使用指南（高级）](guide/commands/group-management-advanced.md)
-- [请求处理与QQ交互使用指南](guide/commands/requests-and-qq-interaction.md)
+- [群组管理命令使用指南（基础）](Commands-Group-Management-Basic)
+- [群组管理命令使用指南（高级）](Commands-Group-Management-Advanced)
+- [请求处理与QQ交互使用指南](Commands-Requests-And-QQ-Interaction)
 
 ## 快速开始（最短路径）
 

@@ -4,16 +4,16 @@ NapGram 的 Web API 由 Fastify 提供（入口：`main/src/interfaces/index.ts`
 
 ## 分类
 
-- [认证](./auth.md)
+- [认证](API-Auth)
 - 管理接口（需要认证）：
-  - [实例与 QQBot](./admin-instances.md)
-  - [配对](./admin-pairs.md)
-  - [消息与合并转发](./admin-messages.md)
-  - [日志](./admin-logs.md)
-  - [系统设置](./admin-settings.md)
-  - [统计](./admin-statistics.md)
-- [监控（默认无需认证）](./monitoring.md)
-- [头像/临时文件](./media-and-files.md)
+  - [实例与 QQBot](API-Admin-Instances)
+  - [配对](API-Admin-Pairs)
+  - [消息与合并转发](API-Admin-Messages)
+  - [日志](API-Admin-Logs)
+  - [系统设置](API-Admin-Settings)
+  - [统计](API-Admin-Statistics)
+- [监控（默认无需认证）](API-Monitoring)
+- [头像/临时文件](API-Media-And-Files)
 
 ## 认证方式（概要）
 
@@ -29,4 +29,4 @@ Token 的来源：
 - Access Token（数据库 `AccessToken`）
 - Session Token（数据库 `AdminSession`，由登录创建）
 
-详见：[认证 API](./auth.md)。
+详见：[认证 API](API-Auth)。

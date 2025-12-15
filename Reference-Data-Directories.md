@@ -16,4 +16,4 @@ data/
 
 ## NapCat 数据挂载（/app/.config/QQ）
 
-为了访问 QQ 侧媒体文件，建议把 NapCat 的数据目录挂载到容器内 `/app/.config/QQ`（示例见 [Docker Compose 运维指南](../operations/docker-compose.md)）。
+为了访问 QQ 侧媒体文件，建议把 NapCat 的数据目录挂载到容器内 `/app/.config/QQ`（示例见 [Docker Compose 运维指南](Operations-Docker-Compose)）。

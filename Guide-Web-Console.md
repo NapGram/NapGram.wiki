@@ -27,5 +27,5 @@ NapGram 启动时对 UI 的处理逻辑：
 
 ## 常用接口入口
 
-- 管理 API：[API 文档](../api/index.md)
-- 监控 API：[监控 API](../api/monitoring.md)
+- 管理 API：[API 文档](API)
+- 监控 API：[监控 API](API-Monitoring)

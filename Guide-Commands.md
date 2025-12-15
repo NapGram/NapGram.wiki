@@ -20,14 +20,14 @@
 
 ## 群组管理命令（Phase 1/2）
 
-- 基础群组管理命令：[群组管理命令使用指南（基础）](./commands/group-management-basic.md)
+- 基础群组管理命令：[群组管理命令使用指南（基础）](Commands-Group-Management-Basic)
   - `/ban`、`/unban`、`/kick`、`/card`
-- 高级群组管理命令：[群组管理命令使用指南（高级）](./commands/group-management-advanced.md)
+- 高级群组管理命令：[群组管理命令使用指南（高级）](Commands-Group-Management-Advanced)
   - `/muteall`、`/admin`、`/groupname`、`/title` 等（含中文别名）
 
 ## 请求处理与 QQ 交互（Phase 3）
 
-详见 [请求处理与QQ交互使用指南](./commands/requests-and-qq-interaction.md)：
+详见 [请求处理与QQ交互使用指南](Commands-Requests-And-QQ-Interaction)：
 
 - 请求管理：`/pending`、`/approve`、`/reject`
 - QQ 交互：`/like`、`/honor` 等

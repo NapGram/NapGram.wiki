@@ -54,7 +54,7 @@ NapGram/
 
 ## Web API 与控制台
 
-- 后端提供 Fastify API（见 [API 文档](../api/index.md)），包括：
+- 后端提供 Fastify API（见 [API 文档](API)），包括：
   - 管理接口（`/api/admin/*`，需认证）
   - 监控接口（`/api/monitor/*`，默认无需认证）
   - 头像/临时文件/合并转发查询等接口

@@ -6,7 +6,7 @@ NapGram 采用模块化的 Feature 设计：每个 Feature 专注一类能力，
 
 - 双向转发与方向开关（环境变量 `FORWARD_MODE` 与配对覆盖）
 - 去重、防循环（如 `ignoreRegex` / `ignoreSenders`）
-- 合并转发（ForwardMultiple）查询与展示（见 [管理 API：消息与合并转发](../api/admin-messages.md)）
+- 合并转发（ForwardMultiple）查询与展示（见 [管理 API：消息与合并转发](API-Admin-Messages)）
 
 ## Media（媒体）
 
@@ -25,7 +25,7 @@ NapGram 采用模块化的 Feature 设计：每个 Feature 专注一类能力，
 - 群组管理命令（Phase 1/2）：禁言、踢人、改名片、全员禁言、设置管理员、改群名、头衔等
 - 请求处理（Phase 3）：好友/加群申请的查看、同意、拒绝等
 
-详见：[Telegram 命令参考](./commands.md)、[群组管理命令使用指南（高级）](./commands/group-management-advanced.md)、[请求处理与QQ交互使用指南](./commands/requests-and-qq-interaction.md)。
+详见：[Telegram 命令参考](Guide-Commands)、[群组管理命令使用指南（高级）](Commands-Group-Management-Advanced)、[请求处理与QQ交互使用指南](Commands-Requests-And-QQ-Interaction)。
 
 ## Requests（请求处理与自动化）
 

@@ -4,8 +4,8 @@
 
 相关入口：
 
-- [首页](../../Home.md)
-- [命令总览](../commands.md)
+- [首页](Home)
+- [命令总览](Guide-Commands)
 
 ## 📋 前提条件
 

@@ -38,10 +38,10 @@
 - `ADMIN_TOKEN` 未设置时，启动日志会输出一个**临时** token（重启会变化）。
 - 设置了 `ADMIN_TOKEN` 后，可用固定 token 登录。
 - 登录入口：`http://<host>:8080/login`
-- API 调用：推荐使用 `Authorization: Bearer <token>`（详见 [认证 API](../api/auth.md)）。
+- API 调用：推荐使用 `Authorization: Bearer <token>`（详见 [认证 API](API-Auth)）。
 
 ## 下一步
 
-- 配置项详解：[配置与环境变量](./configuration.md)
-- 绑定与命令：[Telegram 命令参考](./commands.md)
-- Web 控制台能力：[Web 控制台](./web-console.md)
+- 配置项详解：[配置与环境变量](Guide-Configuration)
+- 绑定与命令：[Telegram 命令参考](Guide-Commands)
+- Web 控制台能力：[Web 控制台](Guide-Web-Console)

@@ -15,7 +15,7 @@ NapGram 会对关键环境变量做校验（见 `main/src/domain/models/env.ts`�
 - 确认 `ADMIN_TOKEN`：
   - 容器日志会输出 token（未配置会自动生成临时 token）
   - 若频繁重启导致 token 变化，请在 `.env` 中设置固定 `ADMIN_TOKEN`
-- API 调用可使用 `Authorization: Bearer <token>`（见 [认证 API](../api/auth.md)）
+- API 调用可使用 `Authorization: Bearer <token>`（见 [认证 API](API-Auth)）
 
 ## 无法连接 NapCat（QQ 侧）
 
@@ -36,7 +36,7 @@ NapGram 会对关键环境变量做校验（见 `main/src/domain/models/env.ts`�
 - 检查 `DATABASE_URL`
 - 首次启动需要初始化：
   - 容器模式通常执行 `prisma migrate deploy` 或 `prisma db push`
-- 如果升级后 schema 变化，建议按 [升级与迁移](../operations/upgrade.md) 的步骤做迁移
+- 如果升级后 schema 变化，建议按 [升级与迁移](Operations-Upgrade) 的步骤做迁移
 
 ## 转发循环或刷屏
 

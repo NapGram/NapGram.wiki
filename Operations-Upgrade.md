@@ -3,7 +3,7 @@
 ## 升级建议流程（Docker）
 
 1. 备份
-   - 备份 Postgres（见 [备份与恢复](./backup-restore.md)）
+   - 备份 Postgres（见 [备份与恢复](Operations-Backup-Restore)）
    - 备份 `DATA_DIR`
 2. 拉取新镜像 / 更新代码
 3. 执行数据库迁移
