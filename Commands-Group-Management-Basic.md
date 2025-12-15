@@ -40,6 +40,32 @@
 /ban 123456789
 ```
 
+---
+
+## 🛠️ 实现说明（Phase 1）
+
+本组基础群管命令在 Phase 1 引入，相关实现要点（便于开发者定位/排查）：
+
+### 后端架构
+
+- **NapCatAdapter 扩展**
+  - 实现 `banUser()`、`unbanUser()`、`kickUser()`、`setGroupCard()` 方法
+  - 集成 NapLink SDK 的 `GroupApi`
+  - 完善错误处理和日志记录
+
+### 工具类
+
+- **PermissionChecker**：权限验证（群主/管理员），并做权限层级检查，防止管理员互相操作
+- **DurationParser**：解析人性化时长字符串（`1m`, `30m`, `1h`, `1d`），并支持输出可读时长
+
+### 命令系统
+
+- **GroupManagementCommandHandler**
+  - 统一的群组管理命令处理器
+  - 智能用户目标解析（支持回复消息和 QQ 号）
+  - 详细的中文错误提示
+  - 完整的权限验证流程
+
 **方式 2: 回复消息（推荐）**
 ```
 （回复目标成员的消息）
