@@ -73,3 +73,11 @@ NapGram 主要通过环境变量配置（示例：`../../main/.env.example`）�
 - `DISABLE_FILE_UPLOAD_TIP`
 - `ENABLE_FEATURE_MANAGER`
 - `POSTHOG_OPTOUT`
+
+## 命令回复双向转发
+
+- `COMMAND_REPLY_BOTH_SIDES`：命令回复是否同时发送到 TG 和 QQ（默认 `false`）
+  - `true`：全局启用双向回复
+  - `false`：只回复到命令发起平台
+
+> 详细说明见 [命令回复双向转发与过滤](Guide-Command-Reply-Filter)

@@ -5,6 +5,7 @@
   - [架构](Guide-Architecture)
   - [功能](Guide-Features)
   - [命令](Guide-Commands)
+    - [命令回复双向转发与过滤](Guide-Command-Reply-Filter)
     - [群组管理（基础）](Commands-Group-Management-Basic)
     - [群组管理（高级）](Commands-Group-Management-Advanced)
     - [请求处理与 QQ 交互](Commands-Requests-And-QQ-Interaction)
