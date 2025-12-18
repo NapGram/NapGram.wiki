@@ -8,13 +8,13 @@ NapGram 会对关键环境变量做校验（见 `main/src/domain/models/env.ts`�
 - `LISTEN_PORT`、`OFFLINE_NOTIFICATION_COOLDOWN` 等数值不是纯数字
 - `NAPCAT_WS_URL` / `WEB_ENDPOINT` / `UI_PROXY` 不是合法 URL
 
-对照 `../../main/.env.example` 逐项检查。
+对照你部署时设置的环境变量逐项检查（可参考 [环境变量速查](Reference-Env-Vars)）。
 
 ## 控制台能打开但无法登录
 
 - 确认 `ADMIN_TOKEN`：
   - 容器日志会输出 token（未配置会自动生成临时 token）
-  - 若频繁重启导致 token 变化，请在 `.env` 中设置固定 `ADMIN_TOKEN`
+- 若频繁重启导致 token 变化，请在部署环境变量中固定 `ADMIN_TOKEN`
 - API 调用可使用 `Authorization: Bearer <token>`（见 [认证 API](API-Auth)）
 
 ## 无法连接 NapCat（QQ 侧）

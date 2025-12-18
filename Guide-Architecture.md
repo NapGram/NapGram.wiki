@@ -16,6 +16,8 @@ NapGram/
 │   ├── src/domain/       # 领域模型、DB、实例管理
 │   ├── src/features/     # 功能模块（forward/media/recall/commands/requests）
 │   ├── src/infrastructure/# 客户端与外部依赖（QQ/TG/Auth/Cache）
+│   ├── src/plugins/      # 插件系统（PluginRuntime/Host/Installer/Marketplace）
+│   ├── src/adapters/     # 适配器（Gateway/...）
 │   └── src/interfaces/   # Web API（Fastify）与静态控制台托管
 ├── web/                  # Web 控制台前端（dist 会被镜像打包）
 └── docs/                 # 文档
@@ -61,3 +63,19 @@ NapGram/
 - 控制台静态文件：
   - 通过 `UI_PATH` 提供本地静态资源
   - 或通过 `UI_PROXY` 将请求转发到前端开发服务器
+
+## 插件系统（可选）
+
+NapGram 提供「原生插件系统」（插件直接运行在 NapGram 进程内），用于在不改核心代码的情况下扩展行为：
+
+- **PluginRuntime**：进程内运行时（事件总线、生命周期、API 注入）
+- **PluginLoader**：加载原生插件与 Koishi 兼容插件（可选）
+- **Marketplace/Installer**：插件安装、版本管理（可选）
+
+插件文档入口：
+
+- [插件系统架构](Guide-Plugin-System)
+- [插件开发指南](Guide-Plugin-Development)
+- [插件运维配置](Operations-Plugins)
+
+> 说明：`Reference-Gateway-Protocol` 描述的是早期「Koishi WebSocket Gateway」协议，当前原生插件系统不依赖该协议（已归档到 Legacy）。

@@ -14,8 +14,7 @@
 
 1. 获取项目并准备配置文件
 
-   - 参考 `../../main/.env.example` 生成你的 `main/.env`（或复制到 `.env` 供 compose 使用）
-   - 参考 `../../compose.example.yaml` 生成你的 `docker-compose.yml`
+   - 本仓库不再提供/跟踪示例 compose 或本地 env 配置文件，请自行准备 `docker-compose.yml` 与环境变量配置
 
 2. 必填配置（最小集合）
 
@@ -26,7 +25,7 @@
 
 3. 媒体挂载（强烈建议）
 
-   NapGram 会读取 NapCat 的 QQ 数据目录来获取媒体文件。请在 compose 中把 NapCat 的数据目录挂载到容器内的 `/app/.config/QQ`（示例见 `../../compose.example.yaml`）。
+   NapGram 会读取 NapCat 的 QQ 数据目录来获取媒体文件。请在 `docker-compose.yml` 中把 NapCat 的数据目录挂载到容器内的 `/app/.config/QQ`。
 
 4. 启动
 

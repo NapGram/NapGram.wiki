@@ -1,6 +1,6 @@
 # 配置与环境变量
 
-NapGram 主要通过环境变量配置（示例：`../../main/.env.example`），并在运行时由 `main/src/domain/models/env.ts` 解析与校验。
+NapGram 主要通过环境变量配置，并在运行时由 `main/src/domain/models/env.ts` 解析与校验。
 
 ## 路径与数据目录
 

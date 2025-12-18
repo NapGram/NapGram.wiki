@@ -13,7 +13,7 @@ NapGram 内置 Web 服务（Fastify），默认监听 `LISTEN_PORT=8080`，用�
 - 登录页：`http://<host>:8080/login`
 - Token：`ADMIN_TOKEN`
   - 未设置时启动会输出临时 token（重启变化）
-  - 建议在 `.env` 中设置固定 token
+  - 建议在部署环境变量中设置固定 token
 
 ## 静态资源来源（UI_PATH / UI_PROXY）
 

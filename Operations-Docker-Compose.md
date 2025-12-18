@@ -1,11 +1,6 @@
 # Docker Compose 运维指南
 
-本项目提供多个 compose 示例：
-
-- `../../compose.example.yaml`：生产部署示例（含 postgres）
-- `../../compose.stable.yaml`：偏稳定的配置示例
-- `../../compose.edge.yaml`：偏前沿/实验配置示例
-- `../../compose.dev.yaml`：开发联调示例（挂载源码、运行 dev、挂载本地前端产物）
+本仓库不再提供/跟踪 compose 示例文件；本页仅整理「如何写对 `docker-compose.yml`」的关键点。
 
 ## 关键点
 
@@ -39,4 +34,4 @@ volumes:
 - 生产推荐：`prisma migrate deploy`
 - 开发常用：`prisma db push`
 
-具体以镜像/启动命令为准（示例见 `../../compose.example.yaml` 的 `command`）。
+具体以镜像/启动命令为准。

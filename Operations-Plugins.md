@@ -1,26 +1,25 @@
-# 插件系统（宿主 / 市场源）
+# 插件系统（原生运行时 / 市场）
 
-NapGram 支持在**进程内启动插件宿主**，插件通过 NapGram Gateway 收消息/发消息，用于后续插件市场与生态扩展。
+NapGram 插件直接运行在 NapGram 进程内，通过原生事件总线收消息、通过原生 API 发消息（**不需要 WebSocket Gateway**）。
 
 ## 启用方式
 
-插件系统默认关闭。通过环境变量开启：
+原生插件运行时会随 NapGram 一起启动；当 `DATA_DIR/plugins/` 下存在插件配置或插件文件时即会加载。
 
-- `PLUGINS_ENABLED=1`：启用插件宿主
+> 如需通过 Web 控制台/管理 API 操作插件，请确保设置了 `ADMIN_TOKEN`（用于认证）。
 
 ## 运行时配置（常用）
 
-- `PLUGINS_GATEWAY_URL=ws://127.0.0.1:8765`：NapGram Gateway 地址（默认本机）
-- `PLUGINS_INSTANCES=0`：订阅实例列表（逗号分隔）
-- `PLUGINS_DEBUG_SESSIONS=1`：打印插件 `session`（联调用）
+- `PLUGINS_CONFIG_PATH=/app/data/plugins/plugins.yaml`：从 JSON/YAML 配置文件加载（默认即该路径）
+- `PLUGINS_DIR=/app/data/plugins/local`：从目录加载插件（默认即该路径）
+- `PLUGINS_ALLOW_TS=1`：允许加载 `.ts` 插件（仅建议开发环境；生产默认建议关闭）
 
 ## 插件加载来源
 
 二选一或组合使用（均要求路径在 `DATA_DIR` 下）：
 
-- `PLUGINS_CONFIG_PATH=/app/data/plugins/plugins.yaml`：从 JSON/YAML 配置文件加载
-- `PLUGINS_DIR=/app/data/plugins/local`：从目录加载插件（默认只加载 `.js/.mjs/.cjs`）
-- `PLUGINS_ALLOW_TS=1`：允许加载 `.ts` 插件（仅建议开发环境；生产默认拒绝）
+- `PLUGINS_CONFIG_PATH=/app/data/plugins/plugins.yaml`
+- `PLUGINS_DIR=/app/data/plugins/local`
 
 ## 管理接口额外令牌（可选）
 
@@ -40,3 +39,124 @@ NapGram 支持在**进程内启动插件宿主**，插件通过 NapGram Gateway 
 - `PLUGIN_NETWORK_ALLOWLIST=...`：运行期网络 allowlist（逗号分隔前缀）
 - `PLUGIN_ALLOW_FS=1`：运行期文件系统权限开关
 
+---
+
+## 配置示例
+
+### 最小配置（推荐）
+
+```bash
+ADMIN_TOKEN=your-secure-token
+```
+
+### 开发环境配置
+
+```bash
+ADMIN_TOKEN=dev-token
+PLUGINS_ALLOW_TS=1                    # 允许加载 .ts 插件
+PLUGINS_DIR=/app/data/plugins/local   # 本地插件目录
+LOG_LEVEL=debug                       # 详细日志
+```
+
+### 生产环境配置（高安全）
+
+```bash
+ADMIN_TOKEN=<strong-random-token>
+PLUGINS_CONFIG_PATH=/app/data/plugins/plugins.yaml
+PLUGINS_ALLOW_TS=0                    # 禁止 .ts 文件
+PLUGIN_ALLOW_NETWORK=0                # 禁止网络访问
+PLUGIN_ALLOW_FS=0                     # 禁止文件访问
+PLUGIN_ALLOW_NPM_INSTALL=0            # 禁止 npm install
+```
+
+---
+
+## 插件目录结构
+
+默认情况下，插件相关文件存储在 `DATA_DIR/plugins/` 下：
+
+```
+data/
+└── plugins/
+    ├── plugins.yaml          # 插件配置文件
+    ├── marketplaces.yaml     # Marketplace 索引配置
+    ├── local/                # 本地插件目录
+    │   ├── plugin-a.js
+    │   └── plugin-b.js
+    ├── marketplace/          # Marketplace 插件
+    │   ├── my-plugin/
+    │   │   ├── 1.0.0/
+    │   │   └── 1.1.0/
+    │   └── another-plugin/
+    │       └── 2.0.0/
+    └── cache/                # Marketplace 索引缓存
+        └── marketplace-official.json
+```
+
+---
+
+## 快速开始
+
+### 1. 准备插件目录
+
+默认会从 `DATA_DIR/plugins/local/` 扫描插件文件，也会读取 `DATA_DIR/plugins/plugins.yaml`。
+
+### 2. 创建第一个插件
+
+创建文件 `data/plugins/local/hello.js`：
+
+```javascript
+export const name = 'hello-plugin';
+
+export function apply(ctx) {
+  ctx.on('message', async (session) => {
+    if (session.content.includes('Hello')) {
+      await session.send('Hello! 我是 NapGram 插件');
+    }
+  });
+}
+```
+
+### 3. 重启或重载
+
+重启容器，或通过 API 热重载：
+
+```bash
+curl -X POST http://localhost:8080/api/admin/plugins/reload \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+---
+
+## 管理接口
+
+插件系统提供完整的 Web API，详见 [Guide-Plugin-System#Web 管理接口](Guide-Plugin-System#web-管理接口)。
+
+常用端点：
+
+- `GET /api/admin/plugins` - 列出所有插件
+- `POST /api/admin/plugins/reload` - 重载插件系统
+- `GET /api/admin/plugins/status` - 查看插件状态
+- `POST /api/admin/plugins/:id/install-from-marketplace` - 从市场安装
+
+---
+
+## 相关文档
+
+深入了解插件系统，请参考：
+
+- **[插件系统架构](Guide-Plugin-System)** - 原生运行时概览、加载机制、管理 API
+- **[插件开发指南](Guide-Plugin-Development)** - 原生插件开发、事件模型、最佳实践（含 Legacy 兼容说明）
+- **[Legacy：Gateway 协议（Koishi v1，废弃）](Reference-Gateway-Protocol)** - 历史协议参考
+- **[架构概览](Guide-Architecture)** - 了解插件在整体架构中的位置
+
+---
+
+## Legacy：Koishi PluginHost / WebSocket Gateway（已废弃）
+
+以下环境变量仅用于早期 Koishi PluginHost + WebSocket Gateway 方案，当前原生插件系统**不需要**：
+
+- `PLUGINS_ENABLED=1`
+- `PLUGINS_GATEWAY_URL=ws://127.0.0.1:8765`
+- `PLUGINS_INSTANCES=0,1`
+- `PLUGINS_DEBUG_SESSIONS=1`

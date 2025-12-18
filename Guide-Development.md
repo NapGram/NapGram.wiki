@@ -10,13 +10,13 @@
 
 2. 配置环境变量
 
-   - 复制 `../../main/.env.example` 为 `../../main/.env` 并填写必填项
+   - 通过你的启动方式配置环境变量（例如 compose 的 `environment:`、容器平台的 env 配置、或本地 shell 导出）
 
 3. 启动开发模式
 
    - `pnpm --filter @napgram/core run dev`
 
-该命令等价于 `tsx watch --env-file=.env src/index.ts`（见 `main/package.json`）。
+该命令等价于 `tsx watch --env-file=<your-env-file> src/index.ts`（见 `main/package.json`）。
 
 ## 数据库与 Prisma
 
@@ -26,10 +26,20 @@
 
 schema 位于：`../../main/prisma/schema.prisma`。
 
-## 使用 compose.dev（推荐）
+## Docker 联调（可选）
 
-`../../compose.dev.yaml` 提供了一个偏开发的容器编排示例（含挂载与 `pnpm run dev` 启动方式），适合联调 NapCat 与本地前端。
+如果你用 Docker 做开发联调：请自行编写/维护开发用的 `docker-compose.yml`（本仓库不再提供/跟踪示例）。
 
 ## 测试
 
 - `pnpm --filter @napgram/core test`
+
+## 插件系统重构
+
+NapGram 正在进行原生插件系统重构，目标是移除 Koishi 依赖，建立独立的插件生态。
+
+**开发进度追踪**: [插件重构日志](Dev-Plugin-Refactor-Log)
+
+**相关文档**:
+- [插件系统架构](Guide-Plugin-System)
+- [插件开发指南](Guide-Plugin-Development)
