@@ -12,6 +12,7 @@ NapGram 的 Web API 由 Fastify 提供（入口：`main/src/interfaces/index.ts`
   - [日志](API-Admin-Logs)
   - [系统设置](API-Admin-Settings)
   - [统计](API-Admin-Statistics)
+  - [数据库管理](API-Admin-Database)
 - [监控（默认无需认证）](API-Monitoring)
 - [头像/临时文件](API-Media-And-Files)
 
