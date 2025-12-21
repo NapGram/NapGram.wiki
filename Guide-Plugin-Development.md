@@ -78,6 +78,8 @@ cd data/plugins/local
 pnpm add -D @napgram/sdk @types/node
 ```
 
+> 说明：平台运行时已内置 `@napgram/sdk`，插件可以直接引用；本地安装主要用于类型提示与开发体验。
+
 ---
 
 ## 插件结构最佳实践

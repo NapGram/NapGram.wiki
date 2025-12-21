@@ -576,6 +576,8 @@ curl "http://localhost:8080/api/admin/plugins/my-plugin/logs?limit=100&level=err
 - [Legacy：Koishi 官方文档](https://koishi.chat/)
 - [Legacy：Gateway 协议（Koishi v1，废弃）](Reference-Gateway-Protocol)
 
+> 说明：平台运行时已内置 `@napgram/sdk`，插件可直接引用 SDK API；本地安装主要用于类型提示与开发体验。
+
 ---
 
 ## 相关页面
