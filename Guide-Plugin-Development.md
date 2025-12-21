@@ -13,9 +13,9 @@ NapGram 推荐开发「原生插件」（`NapGramPlugin`）：插件直接运行
 ### 最小示例
 
 ```typescript
-import type { NapGramPlugin } from '@naplink/napgram-plugin-types';
+import { definePlugin } from '@napgram/sdk';
 
-const plugin: NapGramPlugin = {
+const plugin = definePlugin({
   id: 'my-plugin',
   name: 'My Plugin',
   version: '1.0.0',
@@ -26,7 +26,7 @@ const plugin: NapGramPlugin = {
       }
     });
   },
-};
+});
 
 export default plugin;
 ```
@@ -72,10 +72,10 @@ cd data/plugins/local
 }
 ```
 
-安装类型定义：
+安装 SDK 与类型定义：
 
 ```bash
-pnpm add -D @naplink/napgram-plugin-types @types/node
+pnpm add -D @napgram/sdk @types/node
 ```
 
 ---
@@ -85,14 +85,14 @@ pnpm add -D @naplink/napgram-plugin-types @types/node
 ### 基本结构
 
 ```typescript
-import type { NapGramPlugin } from '@naplink/napgram-plugin-types';
+import { definePlugin } from '@napgram/sdk';
 
 type Config = {
   enabled?: boolean;
   prefix?: string;
 };
 
-const plugin: NapGramPlugin = {
+const plugin = definePlugin({
   id: 'my-awesome-plugin',
   name: 'My Awesome Plugin',
   version: '1.0.0',
@@ -100,7 +100,7 @@ const plugin: NapGramPlugin = {
   async install(ctx, config: Config) {
     // 插件逻辑
   },
-};
+});
 
 export default plugin;
 ```
@@ -124,12 +124,12 @@ my-plugin/
 `index.ts`:
 
 ```typescript
-import type { NapGramPlugin } from '@naplink/napgram-plugin-types';
+import { definePlugin } from '@napgram/sdk';
 import type { Config } from './config';
- import { setupMessageHandlers } from './handlers/message';
- import { setupCommandHandlers } from './handlers/command';
+import { setupMessageHandlers } from './handlers/message';
+import { setupCommandHandlers } from './handlers/command';
 
-const plugin: NapGramPlugin = {
+const plugin = definePlugin({
   id: 'my-plugin',
   name: 'My Plugin',
   version: '1.0.0',
@@ -138,7 +138,7 @@ const plugin: NapGramPlugin = {
     setupMessageHandlers(ctx, config);
     setupCommandHandlers(ctx, config);
   },
-};
+});
 
 export default plugin;
 ```
