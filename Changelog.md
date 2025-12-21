@@ -44,7 +44,7 @@
 - **错误提示优化**: 所有命令提供清晰的使用说明和错误提示
 - **构建优化**: 确保所有代码变更通过TypeScript编译检查
 
-[查看 Release 说明](https://github.com/NapLink/NapGram/releases/tag/v0.1.0)
+[查看 Release 说明](https://github.com/NapGram/NapGram/releases/tag/v0.1.0)
 
 ---
 
@@ -56,7 +56,7 @@
 - **代码精简**: 架构优化减少约 2900 行代码，提升可维护性
 - **Docker优化**: 改进容器入口脚本，确保 Web 资源正确打包
 
-[查看 Release 说明](https://github.com/NapLink/NapGram/releases/tag/v0.0.9)
+[查看 Release 说明](https://github.com/NapGram/NapGram/releases/tag/v0.0.9)
 
 ## [v0.0.8] - 2025-12-10
 
@@ -66,7 +66,7 @@
 - **CI/CD 增强**: Telegram 通知支持多个接收者、构建状态实时推送、依赖自动更新
 - **依赖升级**: NapLink v0.1.1、sharp v0.33.5 等核心依赖更新
 
-[查看 Release 说明](https://github.com/NapLink/NapGram/releases/tag/v0.0.8)
+[查看 Release 说明](https://github.com/NapGram/NapGram/releases/tag/v0.0.8)
 
 ## [v0.0.7] - 2025-12-09
 
@@ -76,7 +76,7 @@
 - **依赖清理**: 移除冗余文件，优化项目导入路径。
 - **数据库迁移**: 新增 `forwardMode` 和 `nicknameMode` 字段。
 
-[查看 Release 说明](https://github.com/magisk317/NapGram/releases/tag/v0.0.7)
+[查看 Release 说明](https://github.com/NapGram/NapGram/releases/tag/v0.0.7)
 
 ## [v0.0.6] - 2025-12-09
 
@@ -86,7 +86,7 @@
 - **共享模块**: 提取 `TTLCache`, `ErrorResponses` 等通用工具类，提升复用率。
 - **全量测试**: 所有 40 个单元测试通过，确保重构的稳定性。
 
-[查看 Release 说明](https://github.com/magisk317/NapGram/releases/tag/v0.0.6)
+[查看 Release 说明](https://github.com/NapGram/NapGram/releases/tag/v0.0.6)
 
 ## [v0.0.5] - 2025-12-08
 
@@ -95,7 +95,7 @@
 - **质量提升**: 代码量减少 49%，可维护性大幅提升；全面修复单元测试。
 - **配置优化**: 移除 Prisma Schema 中过时的 `driverAdapters` 特性。
 
-[查看 Release 说明](https://github.com/magisk317/NapGram/releases/tag/v0.0.5)
+[查看 Release 说明](https://github.com/NapGram/NapGram/releases/tag/v0.0.5)
 
 ## [v0.0.4] - 2025-12-07
 
@@ -104,7 +104,7 @@
 - **UI 修复**: 修复 Web 管理界面头像显示过大的问题，统一固定为 36px。
 - **依赖更新**: 升级 `lucide-react` 和 `react-day-picker` 等前端组件库。
 
-[查看 Release 说明](https://github.com/magisk317/NapGram/releases/tag/v0.0.4)
+[查看 Release 说明](https://github.com/NapGram/NapGram/releases/tag/v0.0.4)
 
 ## [v0.0.3] - 2025-12-07
 
@@ -113,7 +113,7 @@
 - **API 修复**: 统一前后端头像 API 路由，解决头像加载失败问题。
 - **构建优化**: 修复 Docker 构建过程中的 NPM 版本警告。
 
-[查看 Release 说明](https://github.com/magisk317/NapGram/releases/tag/v0.0.3)
+[查看 Release 说明](https://github.com/NapGram/NapGram/releases/tag/v0.0.3)
 
 ## [v0.0.2] - 2025-12-06
 
@@ -122,7 +122,7 @@
 - **命令增强**: 新增 `/rm` 命令，支持同时撤回双端消息并删除命令记录。
 - **底座修复**: 修复 `mtcute` 消息结构兼容性问题及多处所有的类型安全修正。
 
-[查看 Release 说明](https://github.com/magisk317/NapGram/releases/tag/v0.0.2)
+[查看 Release 说明](https://github.com/NapGram/NapGram/releases/tag/v0.0.2)
 
 ## [v0.0.1] - 2025-12-05
 
@@ -132,4 +132,4 @@
 - **管理能力**: 提供 `/status` 监控、`/bind` 绑定、`/mode` 模式切换等管理命令。
 - **技术栈**: Node.js 22+, TypeScript, NapCat (OneBot 11), mtcute, PostgreSQL, Prisma。
 
-[查看 Release 说明](https://github.com/magisk317/NapGram/releases/tag/v0.0.1)
+[查看 Release 说明](https://github.com/NapGram/NapGram/releases/tag/v0.0.1)

@@ -572,7 +572,7 @@ curl "http://localhost:8080/api/admin/plugins/my-plugin/logs?limit=100&level=err
 
 ## 参考资料
 
-- [原生插件模板仓库](https://github.com/NapLink/napgram-plugin-template)
+- [原生插件模板仓库](https://github.com/NapGram/plugin-template)
 - [Legacy：Koishi 官方文档](https://koishi.chat/)
 - [Legacy：Gateway 协议（Koishi v1，废弃）](Reference-Gateway-Protocol)
 

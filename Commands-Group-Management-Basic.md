@@ -295,4 +295,4 @@ Bot: ❌ 群名片过长，请保持在 60 字符以内
 
 ---
 
-**如有问题或建议，欢迎在 [GitHub Issues](https://github.com/magisk317/NapGram/issues) 反馈！**
+**如有问题或建议，欢迎在 [GitHub Issues](https://github.com/NapGram/NapGram/issues) 反馈！**

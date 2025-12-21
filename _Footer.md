@@ -1,2 +1,2 @@
-- 仓库：https://github.com/NapLink/NapGram
+- 仓库：https://github.com/NapGram/NapGram
 - 文档入口：[Home](Home)

@@ -10,7 +10,7 @@
 
 **时间规划**: 12 周（3 个月）
 
-**实施方案**: [方案 C - 完全重写](https://github.com/NapLink/NapGram/discussions)
+**实施方案**: [方案 C - 完全重写](https://github.com/NapGram/NapGram/discussions)
 
 ---
 

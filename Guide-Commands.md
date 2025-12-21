@@ -4,7 +4,7 @@
 
 ## 常用命令（概览）
 
-来自主仓库 `README.md` 的常用命令整理如下（以实际版本为准）：[README.md](https://github.com/NapLink/NapGram/blob/main/README.md)
+来自主仓库 `README.md` 的常用命令整理如下（以实际版本为准）：[README.md](https://github.com/NapGram/NapGram/blob/main/README.md)
 
 - `/help`：帮助
 - `/status`：运行状态
