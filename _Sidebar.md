@@ -15,6 +15,7 @@
   - [开发](Guide-Development)
   - [插件重构日志](Dev-Plugin-Refactor-Log)
   - [插件化架构分析](Dev-Plugin-Architecture-Analysis)
+  - [模块化拆分概览](Dev-Modularization-Overview)
   - [插件系统](Guide-Plugin-System)
   - [插件开发](Guide-Plugin-Development)
 - [API](API)
