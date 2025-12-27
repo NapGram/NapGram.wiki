@@ -21,6 +21,22 @@ NapGram 插件直接运行在 NapGram 进程内，通过原生事件总线收消
 - `PLUGINS_CONFIG_PATH=/app/data/plugins/plugins.yaml`
 - `PLUGINS_DIR=/app/data/plugins/local`
 
+## 默认内置插件（依赖顺序）
+
+以下内置插件默认启用（低优先级，可被同名插件覆盖/禁用），安装顺序如下：
+
+1. `ping-pong` - 基础健康检查回显。
+2. `qq-interaction` - QQ 互动命令（依赖 CommandsFeature）。
+3. `refresh` - 刷新命令（依赖 CommandsFeature）。
+4. `flags` - Flags 命令（依赖 CommandsFeature）。
+5. `request-management` - 请求处理命令（依赖数据库与请求事件）。
+6. `group-management` - 群管理命令（依赖 CommandsFeature）。
+7. `media` - MediaFeature 注入（供转发与媒体处理使用）。
+8. `recall` - RecallFeature 注入（独立运行）。
+9. `forward` - ForwardFeature 注入（依赖 `media` 与 CommandsFeature；在实例 `running` 时挂载）。
+
+> 说明：如需替换或禁用内置插件，可在 `plugins.yaml` 声明同名 `id` 并设置 `enabled: false`。
+
 ## 管理接口额外令牌（可选）
 
 - `PLUGIN_ADMIN_TOKEN=...`：插件管理接口的额外管理令牌（不依赖 DB Token；不设置时仅允许 `ADMIN_TOKEN`）

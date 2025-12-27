@@ -343,9 +343,25 @@ export function apply(ctx) {
 
 ### 加载顺序
 
-1. **内置插件**: `ping-pong` (硬编码)
+1. **内置插件**（默认启用，低优先级，可被同名插件覆盖）
 2. **配置文件插件**: 从 `PLUGINS_CONFIG_PATH` 加载
 3. **本地目录插件**: 从 `PLUGINS_DIR` 扫描
+
+### 默认内置插件列表（依赖顺序）
+
+按安装顺序列出：
+
+1. `ping-pong` - 基础健康检查回显。
+2. `qq-interaction` - QQ 互动命令（依赖 CommandsFeature）。
+3. `refresh` - 刷新命令（依赖 CommandsFeature）。
+4. `flags` - Flags 命令（依赖 CommandsFeature）。
+5. `request-management` - 请求处理命令（依赖数据库与请求事件）。
+6. `group-management` - 群管理命令（依赖 CommandsFeature）。
+7. `media` - MediaFeature 注入（供转发与媒体处理使用）。
+8. `recall` - RecallFeature 注入（独立运行）。
+9. `forward` - ForwardFeature 注入（依赖 `media` 与 CommandsFeature；在实例 `running` 时挂载）。
+
+> 说明：运行时按加载顺序安装插件；若配置/本地插件提供同名 `id`，内置插件将被覆盖或禁用。
 
 ### 配置文件方式
 
