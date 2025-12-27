@@ -16,6 +16,8 @@
   - [插件重构日志](Dev-Plugin-Refactor-Log)
   - [插件化架构分析](Dev-Plugin-Architecture-Analysis)
   - [模块化拆分概览](Dev-Modularization-Overview)
+  - [插件配置与迁移](Dev-Plugin-Config-Migration)
+  - [发布与测试清单](Dev-Release-Checklist)
   - [插件系统](Guide-Plugin-System)
   - [插件开发](Guide-Plugin-Development)
 - [API](API)

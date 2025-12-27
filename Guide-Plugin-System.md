@@ -351,15 +351,31 @@ export function apply(ctx) {
 
 按安装顺序列出：
 
-1. `ping-pong` - 基础健康检查回显。
-2. `qq-interaction` - QQ 互动命令（依赖 CommandsFeature）。
-3. `refresh` - 刷新命令（依赖 CommandsFeature）。
-4. `flags` - Flags 命令（依赖 CommandsFeature）。
-5. `request-management` - 请求处理命令（依赖数据库与请求事件）。
-6. `group-management` - 群管理命令（依赖 CommandsFeature）。
-7. `media` - MediaFeature 注入（供转发与媒体处理使用）。
-8. `recall` - RecallFeature 注入（独立运行）。
-9. `forward` - ForwardFeature 注入（依赖 `media` 与 CommandsFeature；在实例 `running` 时挂载）。
+1. `adapter-qq-napcat` - QQ 适配器（NapCat）。
+2. `adapter-telegram-mtcute` - Telegram 适配器（mtcute）。
+3. `ping-pong` - 基础健康检查回显。
+4. `commands` - CommandsFeature 注入（命令解析与分发）。
+5. `qq-interaction` - QQ 互动命令（依赖 `commands`）。
+6. `refresh` - 刷新命令（依赖 `commands`）。
+7. `flags` - Flags 命令（依赖 `commands`）。
+8. `request-handler` - 请求入库与自动化处理（依赖数据库与请求事件）。
+9. `request-management` - 请求处理命令（依赖数据库）。
+10. `group-management` - 群管理命令（依赖 `commands`）。
+11. `media` - MediaFeature 注入（供转发与媒体处理使用）。
+12. `recall` - RecallFeature 注入（独立运行）。
+13. `forward` - ForwardFeature 注入（依赖 `media` 与 `commands`；在实例 `running` 时挂载）。
+14. `monitoring` - 监控与健康检查接口（注册 `/api/monitor/*`）。
+15. `statistics` - 管理统计接口（注册 `/api/admin/statistics/*`）。
+16. `admin-auth` - 管理认证接口（`/api/auth/*`）。
+17. `admin-instances` - 实例管理接口。
+18. `admin-pairs` - 配对管理接口。
+19. `admin-messages` - 消息管理接口。
+20. `admin-logs` - 管理日志接口。
+21. `admin-settings` - 管理配置与令牌接口。
+22. `admin-plugins` - 插件与市场管理接口。
+23. `admin-database` - 数据库管理接口。
+24. `web-assets` - 头像/临时文件等公共资源。
+25. `web-console` - Web 控制台 UI。
 
 > 说明：运行时按加载顺序安装插件；若配置/本地插件提供同名 `id`，内置插件将被覆盖或禁用。
 

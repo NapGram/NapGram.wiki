@@ -25,15 +25,31 @@ NapGram 插件直接运行在 NapGram 进程内，通过原生事件总线收消
 
 以下内置插件默认启用（低优先级，可被同名插件覆盖/禁用），安装顺序如下：
 
-1. `ping-pong` - 基础健康检查回显。
-2. `qq-interaction` - QQ 互动命令（依赖 CommandsFeature）。
-3. `refresh` - 刷新命令（依赖 CommandsFeature）。
-4. `flags` - Flags 命令（依赖 CommandsFeature）。
-5. `request-management` - 请求处理命令（依赖数据库与请求事件）。
-6. `group-management` - 群管理命令（依赖 CommandsFeature）。
-7. `media` - MediaFeature 注入（供转发与媒体处理使用）。
-8. `recall` - RecallFeature 注入（独立运行）。
-9. `forward` - ForwardFeature 注入（依赖 `media` 与 CommandsFeature；在实例 `running` 时挂载）。
+1. `adapter-qq-napcat` - QQ 适配器（NapCat）。
+2. `adapter-telegram-mtcute` - Telegram 适配器（mtcute）。
+3. `ping-pong` - 基础健康检查回显。
+4. `commands` - CommandsFeature 注入（命令解析与分发）。
+5. `qq-interaction` - QQ 互动命令（依赖 `commands`）。
+6. `refresh` - 刷新命令（依赖 `commands`）。
+7. `flags` - Flags 命令（依赖 `commands`）。
+8. `request-handler` - 请求入库与自动化处理（依赖数据库与请求事件）。
+9. `request-management` - 请求处理命令（依赖数据库）。
+10. `group-management` - 群管理命令（依赖 `commands`）。
+11. `media` - MediaFeature 注入（供转发与媒体处理使用）。
+12. `recall` - RecallFeature 注入（独立运行）。
+13. `forward` - ForwardFeature 注入（依赖 `media` 与 `commands`；在实例 `running` 时挂载）。
+14. `monitoring` - 监控与健康检查接口（注册 `/api/monitor/*`）。
+15. `statistics` - 管理统计接口（注册 `/api/admin/statistics/*`）。
+16. `admin-auth` - 管理认证接口（`/api/auth/*`）。
+17. `admin-instances` - 实例管理接口。
+18. `admin-pairs` - 配对管理接口。
+19. `admin-messages` - 消息管理接口。
+20. `admin-logs` - 管理日志接口。
+21. `admin-settings` - 管理配置与令牌接口。
+22. `admin-plugins` - 插件与市场管理接口。
+23. `admin-database` - 数据库管理接口。
+24. `web-assets` - 头像/临时文件等公共资源。
+25. `web-console` - Web 控制台 UI。
 
 > 说明：如需替换或禁用内置插件，可在 `plugins.yaml` 声明同名 `id` 并设置 `enabled: false`。
 
@@ -163,6 +179,8 @@ curl -X POST http://localhost:8080/api/admin/plugins/reload \
 
 - **[插件系统架构](Guide-Plugin-System)** - 原生运行时概览、加载机制、管理 API
 - **[插件开发指南](Guide-Plugin-Development)** - 原生插件开发、事件模型、最佳实践（含 Legacy 兼容说明）
+- **[插件配置与迁移](Dev-Plugin-Config-Migration)** - 配置文件规范与迁移策略
+- **[发布与测试清单](Dev-Release-Checklist)** - 测试矩阵与发布步骤
 - **[Legacy：Gateway 协议（Koishi v1，废弃）](Reference-Gateway-Protocol)** - 历史协议参考
 - **[架构概览](Guide-Architecture)** - 了解插件在整体架构中的位置
 

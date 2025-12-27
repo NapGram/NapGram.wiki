@@ -7,6 +7,13 @@
 - 功能按需加载，默认行为由内置插件保证。
 - 插件可独立演进与发布。
 
+## 当前进度（对照阶段）
+- 阶段 1：已完成。插件契约与运行时稳定，EventBus/API 边界清晰。
+- 阶段 2：已完成。`commands/forward/media/recall` 等核心功能已内置插件化，默认行为保持。
+- 阶段 3：已完成。NapCat/TG 适配器与 Web 控制台/监控/统计等已拆为插件，网关与通知变为可选插件。
+- 阶段 4：部分完成。`plugins.yaml` / `marketplaces.yaml` 与目录约定已具备，但配置迁移脚本仍需补齐。
+- 阶段 5：部分完成。测试已覆盖并可运行，文档与发布流程需补充完善。
+
 ## 模块边界
 
 ### Core（始终启用）
@@ -27,20 +34,21 @@
 
 ## 当前候选映射
 
-### Builtin 候选（Phase 2）
-- 转发链路：`main/src/features/forward`。
-- 媒体处理：`main/src/features/MediaFeature.ts`。
-- 撤回同步：`main/src/features/RecallFeature.ts`。
-- 命令核心（仅 dispatcher）：`main/src/features/commands`。
-- 默认命令集逐步插件化。
+### Builtin（已落地）
+- 适配器：`plugin-adapter-qq-napcat` / `plugin-adapter-telegram-mtcute`。
+- 核心功能：`plugin-commands` / `plugin-forward` / `plugin-media` / `plugin-recall`。
+- 请求链路：`plugin-request-handler` / `plugin-request-management`。
+- 群组与运维：`plugin-group-management` / `plugin-monitoring` / `plugin-statistics`。
+- Web 与管理端：`plugin-web-assets` / `plugin-web-console` / `plugin-admin-*` / `plugin-admin-suite`。
+- 可选功能：`plugin-gateway` / `plugin-notifications`（默认关闭或按需启用）。
 
-### External 候选（Phase 3）
-- QQ 交互：`packages/plugin-qq-interaction`。
-- 群信息刷新：`packages/plugin-refresh`。
-- 实验性开关：`packages/plugin-flags`。
-- 请求自动化与管理：`main/src/features/requests`。
-- Web 控制台与监控（视是否核心而定）。
-- 适配器实现（NapCat/TG）在稳定后可解耦。
+### Kits / SDK（已落地）
+- `feature-kit` / `infra-kit` / `request-kit` / `runtime-kit` / `web-interfaces`。
+- `gateway-kit` / `qq-client` / `telegram-client`。
+- `external/sdk`（插件 SDK 类型与 API 定义）。
+
+### External（候选）
+- 仍建议将“实验性/小众/强平台依赖”插件优先外置发布。
 
 ## 插件契约摘要
 - 接口：`main/src/plugins/core/interfaces.ts`。
@@ -53,3 +61,6 @@
 - 内置插件默认启用，但允许覆盖或禁用。
 - 迁移过程中必须保持默认行为兼容。
 - 每次抽离需配套命令与事件流的兼容检查。
+- 阶段 4/5 细节参考：
+  - [插件配置与迁移](Dev-Plugin-Config-Migration)
+  - [发布与测试清单](Dev-Release-Checklist)
