@@ -127,6 +127,45 @@ data/
 
 ---
 
+## 插件市场
+
+NapGram 官方插件市场提供了经过审核的高质量插件，可通过 Web 控制台或 API 一键安装：
+
+- **官方市场仓库**：[napgram-marketplace](https://github.com/NapGram/napgram-marketplace)
+- **安装方式**：
+  - Web 控制台：访问插件管理页面，浏览并安装插件
+  - API：`POST /api/admin/plugins/:id/install-from-marketplace`
+
+### 插件开发模板
+
+如果你想开发自己的插件，可以使用官方模板快速开始：
+
+- **插件模板仓库**：[napgram-plugin-template](https://github.com/NapGram/napgram-plugin-template)
+- **模板特性**：
+  - 完整的 TypeScript 项目结构
+  - 预配置的构建工具和类型定义
+  - 示例代码和最佳实践
+  - 开发与生产环境配置
+
+使用模板创建插件：
+
+```bash
+# 克隆模板
+git clone https://github.com/NapGram/napgram-plugin-template.git my-plugin
+cd my-plugin
+
+# 安装依赖
+pnpm install
+
+# 开发
+pnpm dev
+
+# 构建
+pnpm build
+```
+
+---
+
 ## 快速开始
 
 ### 1. 准备插件目录

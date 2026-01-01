@@ -8,7 +8,33 @@
 
 NapGram 推荐开发「原生插件」（`NapGramPlugin`）：插件直接运行在 NapGram 进程内，不需要 Koishi，也不需要 WebSocket Gateway。
 
-你可以直接参考/使用模板仓库：`napgram-plugin-template/`。
+### 使用官方插件模板
+
+推荐使用官方插件模板快速开始开发：
+
+- **模板仓库**：[napgram-plugin-template](https://github.com/NapGram/napgram-plugin-template)
+- **包含内容**：
+  - 完整的 TypeScript 项目配置
+  - 预设的构建脚本
+  - 插件开发最佳实践示例
+  - 单元测试框架
+
+快速开始：
+
+```bash
+# 使用模板创建新插件
+git clone https://github.com/NapGram/napgram-plugin-template.git my-awesome-plugin
+cd my-awesome-plugin
+
+# 安装依赖
+pnpm install
+
+# 开发模式
+pnpm dev
+
+# 构建发布版本
+pnpm build
+```
 
 ### 最小示例
 
