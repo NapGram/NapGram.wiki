@@ -13,6 +13,7 @@
   - [数据库管理](Guide-Database-Management)
   - [排查](Guide-Troubleshooting)
   - [开发](Guide-Development)
+  - [Kit 架构指南](Dev-Kit-Architecture)
   - [插件重构日志](Dev-Plugin-Refactor-Log)
   - [插件化架构分析](Dev-Plugin-Architecture-Analysis)
   - [模块化拆分概览](Dev-Modularization-Overview)
