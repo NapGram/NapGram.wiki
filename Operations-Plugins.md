@@ -59,17 +59,7 @@ NapGram 插件直接运行在 NapGram 进程内，通过原生事件总线收消
 
 ## Marketplace 安装（可选）
 
-默认更推荐“自带依赖的 zip/tgz 包”。当你需要兼容 npm 风格包（安装阶段执行包管理器）时再启用以下开关：
-
-- `PLUGIN_ALLOW_NPM_INSTALL=1`：允许安装阶段执行 `pnpm install`（默认关闭）
-- `PLUGIN_ALLOW_NETWORK=1`：安装阶段需要网络（与插件运行期 network 权限共用开关）
-- `PLUGIN_ALLOW_INSTALL_SCRIPTS=1`：允许执行 `postinstall` 等脚本（风险高，默认关闭）
-- `PLUGIN_NPM_REGISTRY=...`：指定 npm registry（可选）
-
-运行期网络/文件权限（高风险，按需开启）：
-
-- `PLUGIN_NETWORK_ALLOWLIST=...`：运行期网络 allowlist（逗号分隔前缀）
-- `PLUGIN_ALLOW_FS=1`：运行期文件系统权限开关
+默认更推荐“自带依赖的 zip/tgz 包”。如需兼容 npm 风格包（安装阶段执行包管理器），将按插件声明执行安装步骤，无需额外开关。
 
 ---
 
@@ -96,9 +86,6 @@ LOG_LEVEL=debug                       # 详细日志
 ADMIN_TOKEN=<strong-random-token>
 PLUGINS_CONFIG_PATH=/app/data/plugins/plugins.yaml
 PLUGINS_ALLOW_TS=0                    # 禁止 .ts 文件
-PLUGIN_ALLOW_NETWORK=0                # 禁止网络访问
-PLUGIN_ALLOW_FS=0                     # 禁止文件访问
-PLUGIN_ALLOW_NPM_INSTALL=0            # 禁止 npm install
 ```
 
 ---

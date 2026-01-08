@@ -553,10 +553,6 @@ export function apply(ctx: Context) {
 }
 ```
 
-> **注意**: 文件操作需要声明 `fs` 权限，并在环境变量中设置 `PLUGIN_ALLOW_FS=1`。
-
----
-
 ## 异步与并发控制
 
 ### 1. 防抖（Debounce）

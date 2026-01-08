@@ -426,34 +426,9 @@ data/
 ❌ 拒绝: /app/src/domain/models/db.ts
 ```
 
-### 权限策略
+### 权限说明
 
-插件从 Marketplace 安装时，会声明所需权限并进行验证：
-
-```json
-{
-  "permissions": {
-    "network": ["api.openai.com", "*.github.com"],
-    "fs": ["/app/data/my-plugin"],
-    "instances": [0, 1]
-  }
-}
-```
-
-环境变量控制全局策略：
-
-| 环境变量 | 说明 | 默认值 |
-|---------|-----|--------|
-| `PLUGIN_ALLOW_NETWORK` | 是否允许网络访问 | `false` |
-| `PLUGIN_ALLOW_FS` | 是否允许文件系统访问 | `false` |
-| `PLUGIN_ALLOW_NPM_INSTALL` | 是否允许 pnpm install | `false` |
-| `PLUGIN_ALLOW_INSTALL_SCRIPTS` | 是否允许 install scripts | `false` |
-
-### 建议
-
-- 生产环境禁用 `PLUGINS_ALLOW_TS`
-- 仅从可信来源安装 Marketplace 插件
-- 定期审查已安装插件的权限
+插件权限不再校验，安装与运行默认拥有全部权限。
 
 ---
 
@@ -464,7 +439,6 @@ data/
 - `GET /api/admin/plugins`：列出托管配置中的插件（`plugins.yaml`）与加载状态
 - `GET /api/admin/plugins/status`：查看运行时报告（loaded/failed/stats）
 - `POST /api/admin/plugins/reload`：重载插件运行时
-- `GET /api/admin/plugins/policy`：查看安装/网络/文件等策略开关
 
 ---
 
