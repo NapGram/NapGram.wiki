@@ -7,8 +7,8 @@ NapGram Web 控制台的容器文件管理功能，允许管理员直接在浏�
 - [功能概述](#功能概述)
 - [核心功能](#核心功能)
 - [使用指南](#使用指南)
+- [后端API](#后端api)
 - [技术实现](#技术实现)
-- [API参考](#api参考)
 - [安全说明](#安全说明)
 
 ---
@@ -202,6 +202,127 @@ Ctrl+/      注释/取消注释
 
 ---
 
+## 后端API
+
+### API端点列表
+
+| 端点 | 方法 | 说明 | 权限 |
+|------|------|------|------|
+| `/api/files/list` | GET | 列出目录内容 | file:read |
+| `/api/files/read` | GET | 读取文件内容 | file:read |
+| `/api/files/write` | POST | 写入文件内容 | file:write |
+| `/api/files/create` | POST | 创建文件或目录 | file:write |
+| `/api/files/delete` | DELETE | 删除文件或目录 | file:delete |
+| `/api/files/move` | POST | 移动/重命名 | file:write |
+| `/api/files/download` | GET | 下载文件 | file:read |
+| `/api/files/upload` | POST | 上传文件 | file:upload |
+
+### 代码位置
+
+**后端**: `/NapGram/main/src/infrastructure/api/file-manager.ts`  
+**前端**: `/napgram-ui-dist/src/pages/admin/file-manager/`
+
+### 环境变量配置
+
+```env
+# 文件管理器根目录（默认: /app/data）
+FILE_MANAGER_ROOT=/app/data
+
+# 管理员Token（用于权限验证）
+ADMIN_TOKEN=your-admin-token
+```
+
+### 路径安全
+
+系统使用白名单机制限制可访问的目录：
+
+```typescript
+const ALLOWED_PATHS = [
+  '/data',      // 应用数据
+  '/config',    // 配置文件
+  '/logs',      // 日志文件
+  '/uploads',   // 上传文件
+]
+```
+
+所有路径都经过`sanitizePath()`函数验证，防止路径遍历攻击（`../`等）。
+
+### 文件大小限制
+
+```typescript
+const FILE_SIZE_LIMITS = {
+  read: 10 * 1024 * 1024,      // 10MB
+  upload: 100 * 1024 * 1024,   // 100MB
+  edit: 5 * 1024 * 1024,       // 5MB
+}
+```
+
+### API使用示例
+
+#### 列出文件
+
+```bash
+curl -H "Authorization: Bearer YOUR_TOKEN" \
+  "http://localhost:8080/api/files/list?path=/data/config"
+```
+
+**响应**:
+```json
+{
+  "success": true,
+  "path": "/data/config",
+  "files": [
+    {
+      "name": "app.json",
+      "path": "/data/config/app.json",
+      "type": "file",
+      "size": 1024,
+      "modified": "2026-01-09T10:30:00Z",
+      "permissions": "644"
+    }
+  ]
+}
+```
+
+#### 读取文件
+
+```bash
+curl -H "Authorization: Bearer YOUR_TOKEN" \
+  "http://localhost:8080/api/files/read?path=/data/config/app.json"
+```
+
+**响应**:
+```json
+{
+  "success": true,
+  "content": "{ \"version\": \"1.0.0\" }",
+  "encoding": "utf-8",
+  "size": 24
+}
+```
+
+#### 写入文件
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"path":"/data/config/test.txt","content":"Hello"}' \
+  http://localhost:8080/api/files/write
+```
+
+#### 删除文件
+
+```bash
+curl -X DELETE \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"path":"/data/config/test.txt"}' \
+  http://localhost:8080/api/files/delete
+```
+
+---
+
 ## 技术实现
 
 ### 前端架构
@@ -221,89 +342,19 @@ FileManager/
   ├── FileBrowser      # 文件浏览器
   ├── FileList         # 文件列表
   ├── FileEditor       # 文件编辑器
-  ├── UploadDialog     # 上传对话框
-  ├── FilePreview      # 文件预览
-  └── ContextMenu      # 右键菜单
+  ├── UploadDialog     # 上传对话框（待实现）
+  └── ContextMenu      # 右键菜单（待实现）
 ```
 
-### 后端API
+### 后端架构
 
-**基础路径**: `/api/files`
+**框架**: Fastify (Node.js)
 
-**端点列表**:
-- `GET /list` - 列出目录内容
-- `GET /read` - 读取文件内容
-- `POST /write` - 写入文件内容
-- `POST /create` - 创建文件/目录
-- `DELETE /delete` - 删除文件/目录
-- `POST /move` - 移动/重命名
-- `POST /upload` - 上传文件
-- `GET /download` - 下载文件
-
----
-
-## API参考
-
-### 列出文件
-
-```http
-GET /api/files/list?path=/data/config
-```
-
-**响应**:
-```json
-{
-  "success": true,
-  "path": "/data/config",
-  "files": [
-    {
-      "name": "app.json",
-      "path": "/data/config/app.json",
-      "type": "file",
-      "size": 1024,
-      "modified": "2026-01-09T10:30:00Z",
-      "permissions": "rw-r--r--"
-    }
-  ]
-}
-```
-
-### 读取文件
-
-```http
-GET /api/files/read?path=/data/config/app.json
-```
-
-**响应**:
-```json
-{
-  "success": true,
-  "content": "{ \"version\": \"1.0.0\" }",
-  "encoding": "utf-8"
-}
-```
-
-### 写入文件
-
-```http
-POST /api/files/write
-Content-Type: application/json
-
-{
-  "path": "/data/config/app.json",
-  "content": "{ \"version\": \"1.0.1\" }"
-}
-```
-
-### 上传文件
-
-```http
-POST /api/files/upload
-Content-Type: multipart/form-data
-
-file: [binary]
-path: /data/uploads/
-```
+**核心功能**:
+- 路径安全验证
+- 文件操作封装
+- Bearer Token认证
+- 错误处理
 
 ---
 
@@ -317,10 +368,16 @@ path: /data/uploads/
 - **删除文件**: 需要 `file:delete` 权限
 - **上传文件**: 需要 `file:upload` 权限
 
-**角色权限**:
-- **系统管理员**: 所有权限
-- **运维人员**: 查看、下载
-- **开发者**: 查看、编辑、下载
+**权限验证**:
+当前使用Bearer Token验证：
+```typescript
+const token = request.headers.authorization?.replace('Bearer ', '')
+if (!token || token !== process.env.ADMIN_TOKEN) {
+  reply.status(401).send({ success: false, error: 'Unauthorized' })
+}
+```
+
+> **TODO**: 集成权限管理系统，支持细粒度权限控制
 
 ### 路径限制
 
@@ -332,41 +389,16 @@ path: /data/uploads/
 
 **禁止访问**:
 - 系统目录 (`/etc`, `/bin`, etc.)
-- 敏感文件 (`.env` 中的密钥)
-- 可执行文件（除非明确允许）
+- 根目录之外的路径
+- 包含`../`的路径
 
 ### 安全措施
 
 ✅ **路径验证** - 防止路径遍历攻击  
 ✅ **文件大小限制** - 防止资源耗尽  
-✅ **文件类型检查** - 只允许安全的文件类型  
-✅ **操作审计** - 记录所有文件操作  
-✅ **CSRF保护** - Token验证  
-✅ **速率限制** - 防止滥用
-
----
-
-## 最佳实践
-
-### 文件组织
-
-1. **使用目录结构** - 按功能组织文件
-2. **命名规范** - 使用清晰的文件名
-3. **定期清理** - 删除不需要的文件
-4. **备份重要文件** - 定期下载配置文件
-
-### 编辑建议
-
-1. **小心编辑配置文件** - 错误配置可能导致服务中断
-2. **使用注释** - 为复杂配置添加注释
-3. **保存前检查** - 确认语法正确
-4. **测试更改** - 在测试环境先验证
-
-### 上传建议
-
-1. **检查文件大小** - 避免上传过大文件
-2. **扫描恶意文件** - 确保文件安全
-3. **使用合适的目录** - 上传到正确的位置
+✅ **白名单机制** - 只允许安全的目录  
+✅ **Token认证** - 验证用户身份  
+✅ **错误日志** - 记录所有文件操作
 
 ---
 
@@ -398,17 +430,16 @@ path: /data/uploads/
 - 清理磁盘空间
 - 联系管理员
 
-### 编辑保存失败
+### 权限验证失败
 
 **可能原因**:
-- 文件被锁定
-- 权限不足
-- 磁盘已满
+- Token过期或无效
+- 未设置Authorization头
 
 **解决方法**:
-- 重启服务释放文件
-- 检查权限设置
-- 清理磁盘空间
+- 检查ADMIN_TOKEN环境变量
+- 确保请求头包含 `Authorization: Bearer <token>`
+- 重新登录获取新Token
 
 ---
 

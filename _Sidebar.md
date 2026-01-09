@@ -11,6 +11,7 @@
     - [请求处理与 QQ 交互](Commands-Requests-And-QQ-Interaction)
   - [权限管理系统](Guide-Permission-System)
   - [控制台](Guide-Web-Console)
+  - [文件管理器](Guide-Web-File-Manager)
   - [数据库管理](Guide-Database-Management)
   - [排查](Guide-Troubleshooting)
 
