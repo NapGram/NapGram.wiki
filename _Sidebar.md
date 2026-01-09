@@ -9,10 +9,12 @@
     - [群组管理（基础）](Commands-Group-Management-Basic)
     - [群组管理（高级）](Commands-Group-Management-Advanced)
     - [请求处理与 QQ 交互](Commands-Requests-And-QQ-Interaction)
+  - [权限管理系统](Guide-Permission-System)
   - [控制台](Guide-Web-Console)
   - [数据库管理](Guide-Database-Management)
   - [排查](Guide-Troubleshooting)
   - [开发](Guide-Development)
+
   - [Kit 架构指南](Dev-Kit-Architecture)
   - [插件重构日志](Dev-Plugin-Refactor-Log)
   - [插件化架构分析](Dev-Plugin-Architecture-Analysis)
