@@ -182,11 +182,7 @@ QQ 回复失败 ❌（记录日志，但 TG 侧不受影响）
    `"help, status, info"` 和 `"help,status,info"` 等效
 
 4. **数据库 Migration**  
-   首次启用此功能需要运行数据库迁移：
-   ```bash
-   cd /home/user/docker/q2tg/NapGram/main
-   npx prisma migrate deploy
-   ```
+   相关表结构已包含在核心 Drizzle schema 中，容器启动时会自动执行迁移；无需手动运行 Prisma 命令。
 
 5. **支持的命令**  
    目前只有 `/help` 集成了双向回复。其他命令（如 `/status`、`/info`）会在后续版本中逐步支持。
@@ -232,7 +228,7 @@ QQ 回复失败 ❌（记录日志，但 TG 侧不受影响）
 - [ ] 环境变量 `COMMAND_REPLY_BOTH_SIDES` 是否为 `true`
 - [ ] ForwardPair 的 `commandReplyMode` 是否为 `'1'` 或 `null`
 - [ ] 是否有黑名单过滤了该命令
-- [ ] 是否已运行数据库 migration
+- [ ] 数据库是否已完成自动迁移（查看容器启动日志）
 - [ ] 重启后配置是否生效
 
 **查看日志**：
@@ -249,16 +245,17 @@ docker compose logs -f napgram | grep CommandContext
 
 ### 问题 2: TypeScript 类型错误
 
-运行 Prisma Client 生成：
+修改数据库 schema 后类型未更新时，重新构建数据库包：
 
 ```bash
-cd /home/user/docker/q2tg/NapGram/main
-npx prisma generate
+bun --dir packages/clients/database run build
 ```
 
 ### 问题 3: Migration 失败
 
-确保 `DATABASE_URL` 环境变量已配置。
+- 确认 `DATABASE_URL` 已配置且数据库可连接
+- 查看容器启动日志中的 Drizzle 迁移错误
+- 处理步骤见 [升级与迁移](Operations-Upgrade)
 
 ## 相关链接
 

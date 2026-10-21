@@ -1,5 +1,10 @@
 # 插件化架构分析报告
 
+> **历史文档（2025-12）**
+>
+> 本文是插件化重构前的分析报告，其中部分方案、目录与依赖关系已被后续实现取代。
+> 当前架构请阅读 [插件系统架构](Guide-Plugin-System)、[插件开发指南](Guide-Plugin-Development) 与 [模块化概述](Dev-Modularization-Overview)。
+
 **生成时间**: 2025-12-19  
 **版本**: v1.0  
 **作者**: NapGram Team

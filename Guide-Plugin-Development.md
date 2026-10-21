@@ -1,899 +1,655 @@
-# 插件开发进阶指南
+# 插件开发指南
 
-本文档面向插件开发者，介绍如何为 NapGram 开发高质量的插件。
+本页面向原生插件开发者，介绍 NapGram 插件从创建、调试到发布的完整流程。
+
+NapGram 的插件直接运行在主进程内，通过 `@napgram/sdk` 暴露的 `PluginContext` 访问消息、实例、群组、存储、数据库与 Web 路由。当前运行时**不包含 Koishi 兼容层**，也不需要 WebSocket Gateway；所有示例都基于原生 API。
+
+- 运行时结构见 [插件系统架构](Guide-Plugin-System)
+- 插件配置与安装见 [运维：插件配置](Operations-Plugins)
+- SDK 类型参考见 [插件系统架构](Guide-Plugin-System#插件契约)
 
 ---
 
-## 原生插件开发（推荐）
+## 快速开始
 
-NapGram 推荐开发「原生插件」（`NapGramPlugin`）：插件直接运行在 NapGram 进程内，不需要 Koishi，也不需要 WebSocket Gateway。
+### 使用官方模板
 
-### 使用官方插件模板
-
-推荐使用官方插件模板快速开始开发：
-
-- **模板仓库**：[napgram-plugin-template](https://github.com/NapGram/napgram-plugin-template)
-- **包含内容**：
-  - 完整的 TypeScript 项目配置
-  - 预设的构建脚本
-  - 插件开发最佳实践示例
-  - 单元测试框架
-
-快速开始：
+- 模板仓库：[napgram-plugin-template](https://github.com/NapGram/napgram-plugin-template)
+- 要求：Bun >= 1.4
+- 模板内置 TypeScript 构建、打包脚本、Marketplace 索引片段生成与本地安装脚本
 
 ```bash
-# 使用模板创建新插件
-git clone https://github.com/NapGram/napgram-plugin-template.git my-awesome-plugin
-cd my-awesome-plugin
+git clone https://github.com/NapGram/napgram-plugin-template.git my-plugin
+cd my-plugin
 
-# 安装依赖
-pnpm install
-
-# 开发模式
-pnpm dev
-
-# 构建发布版本
-pnpm build
+bun install
+bun run type-check
+bun run build
 ```
 
-### 最小示例
+构建产物在 `dist/`，入口为 `dist/index.mjs`（以 `napgram-plugin.json` 的 `entry` 为准）。
+
+### 在 NapGram 仓库内开发
+
+仓库内置插件位于：
+
+```
+packages/plugins/
+├── adapters/          # QQ / Telegram 适配器
+├── features/          # 功能插件（ping-pong、recall、forward 等）
+└── admin/             # 管理插件（permission-management 等）
+```
+
+内置插件可使用工作区内部包（`@napgram/plugin-kit`、`@napgram/db-kit` 等）；外部发布插件只应依赖 `@napgram/sdk` 与其公开类型。
+
+---
+
+## 最小插件
 
 ```typescript
-import { definePlugin } from '@napgram/sdk';
+import { definePlugin } from '@napgram/sdk'
 
 const plugin = definePlugin({
   id: 'my-plugin',
   name: 'My Plugin',
   version: '1.0.0',
+  author: 'you',
+  description: '回复包含 ping 的消息',
+
   async install(ctx) {
+    ctx.logger.info('My plugin installed')
+
     ctx.on('message', async (event) => {
-      if (event.message.text === 'ping') {
-        await event.reply('pong');
+      if (event.message.text.trim().toLowerCase() === 'ping') {
+        await event.reply('pong')
       }
-    });
+    })
+
+    ctx.onUnload(() => {
+      ctx.logger.info('My plugin unloaded')
+    })
   },
-});
+})
 
-export default plugin;
+export default plugin
 ```
 
-## 开发环境设置
-
-### 1. 启用开发模式
-
-配置环境变量（方式不限）：
-
-```bash
-ADMIN_TOKEN=dev-token-12345
-
-# 开发相关
-PLUGINS_ALLOW_TS=1                    # 允许加载 .ts 插件
-PLUGINS_DIR=/app/data/plugins/local   # 本地插件目录
-LOG_LEVEL=debug                       # 详细日志
-```
-
-> `PLUGINS_ENABLED/PLUGINS_DEBUG_SESSIONS/PLUGINS_GATEWAY_URL` 属于早期 Koishi Gateway 方案（Legacy），原生插件开发不需要。
-
-### 2. 准备开发目录
-
-```bash
-mkdir -p data/plugins/local
-cd data/plugins/local
-```
-
-### 3. 使用 TypeScript (推荐)
-
-创建 `tsconfig.json`:
-
-```json
-{
-  "compilerOptions": {
-    "target": "ES2022",
-    "module": "ESNext",
-    "moduleResolution": "node",
-    "esModuleInterop": true,
-    "strict": true,
-    "skipLibCheck": true
-  }
-}
-```
-
-安装 SDK 与类型定义：
-
-```bash
-pnpm add -D @napgram/sdk @types/node
-```
-
-> 说明：平台运行时已内置 `@napgram/sdk`，插件可以直接引用；本地安装主要用于类型提示与开发体验。
+`definePlugin` 只是类型辅助函数，返回传入的对象本身；插件最终需要**默认导出**（或通过 `plugins.yaml` 的 `module` 指向该模块）。
 
 ---
 
-## 插件结构最佳实践
+## 插件定义字段
 
-### 基本结构
+| 字段 | 必填 | 说明 |
+|------|------|------|
+| `id` | 是 | 全局唯一标识，建议使用 `author-plugin` 或 `com.author.plugin` |
+| `name` | 是 | 展示名称 |
+| `version` | 是 | 语义化版本 |
+| `author` / `description` / `homepage` | 否 | 元信息 |
+| `defaultConfig` | 否 | 默认配置元数据；运行时不会自动合并，建议用 `resolveConfig()` 处理 |
+| `permissions` | 否 | 权限声明（实例、网络、文件系统、数据库）；当前仅作为元数据，不做运行时拦截 |
+| `install(ctx, config)` | 是 | 安装入口；注册事件、命令、路由与生命周期钩子 |
+| `uninstall()` | 否 | 插件被移除时调用 |
+| `reload()` | 否 | 插件重载时调用 |
 
-```typescript
-import { definePlugin } from '@napgram/sdk';
+> `permissions` 目前不会限制插件行为。插件应自行校验外部输入，敏感操作要检查 `event.sender.isAdmin` / `isOwner`。
 
-type Config = {
-  enabled?: boolean;
-  prefix?: string;
-};
+---
 
-const plugin = definePlugin({
-  id: 'my-awesome-plugin',
-  name: 'My Awesome Plugin',
-  version: '1.0.0',
+## 目录与配置
 
-  async install(ctx, config: Config) {
-    // 插件逻辑
-  },
-});
-
-export default plugin;
-```
-
-### 复杂插件结构
-
-对于复杂插件，建议拆分文件：
+一个可发布的插件目录：
 
 ```
 my-plugin/
-├── index.ts           # 入口
-├── handlers/
-│   ├── message.ts     # 消息处理
-│   └── command.ts     # 命令处理
-├── utils/
-│   └── api.ts         # API 调用
-├── config.ts          # 配置定义
-└── package.json
+├── src/
+│   ├── index.ts
+│   └── schema.example.ts     # 可选：数据库表结构
+├── dist/                     # 构建产物
+├── scripts/                  # pack / install-local / marketplace 脚本
+├── napgram-plugin.json       # 插件元信息
+├── package.json
+├── tsconfig.json
+└── README.md
 ```
 
-`index.ts`:
+`napgram-plugin.json` 示例：
+
+```json
+{
+  "schemaVersion": 1,
+  "kind": "native",
+  "id": "my-plugin",
+  "name": "My Plugin",
+  "description": "A native NapGram plugin",
+  "entry": "dist/index.mjs"
+}
+```
+
+在 `plugins.yaml` 中启用：
+
+```yaml
+plugins:
+  - id: my-plugin
+    module: ./my-plugin/index.js
+    enabled: true
+    config:
+      prefix: '!'
+```
+
+`ctx.config` 就是这里的 `config` 原始对象。建议显式合并默认值：
 
 ```typescript
-import { definePlugin } from '@napgram/sdk';
-import type { Config } from './config';
-import { setupMessageHandlers } from './handlers/message';
-import { setupCommandHandlers } from './handlers/command';
+import { resolveConfig } from '@napgram/sdk'
 
-const plugin = definePlugin({
-  id: 'my-plugin',
-  name: 'My Plugin',
-  version: '1.0.0',
+type Config = {
+  prefix: string
+  cooldownMs: number
+}
 
-  async install(ctx, config: Config) {
-    setupMessageHandlers(ctx, config);
-    setupCommandHandlers(ctx, config);
-  },
-});
-
-export default plugin;
+async install(ctx, rawConfig) {
+  const config = resolveConfig<Config>(rawConfig, {
+    prefix: '!',
+    cooldownMs: 3000,
+  })
+}
 ```
+
+插件路径必须在 `DATA_DIR` 下；本地开发可设置：
+
+```bash
+PLUGINS_ALLOW_TS=1
+PLUGINS_DIR=/app/data/plugins/local
+LOG_LEVEL=debug
+```
+
+`PLUGINS_ALLOW_TS` 仅建议在开发环境使用。配置变更后可通过管理 API 重载，或在重启后生效。
 
 ---
 
-## MessageEvent（原生）速查
-
-原生插件监听消息事件：
+## 消息事件
 
 ```typescript
 ctx.on('message', async (event) => {
-  // event.platform: 'qq' | 'tg'
-  // event.instanceId: number
-  // event.channelRef / event.message.ref: 推荐优先使用（已带平台前缀）
-  await event.reply('ok');
-});
+  ctx.logger.debug({
+    platform: event.platform,
+    instanceId: event.instanceId,
+    channelId: event.channelId,
+    userId: event.sender.userId,
+    text: event.message.text,
+  }, 'message received')
+
+  await event.reply('收到')
+})
 ```
 
-> 为什么要带前缀？因为 `channelId/messageId` 在 QQ 与 TG 的格式不同，显式前缀能避免平台误判。多数情况下直接使用 `event.channelRef` 和 `event.message.ref` 即可。
+### MessageEvent 字段
 
----
+| 字段 | 说明 |
+|------|------|
+| `eventId` | 事件唯一 ID |
+| `instanceId` | 来源实例 ID |
+| `platform` | `'qq'` 或 `'tg'` |
+| `channelId` | 平台原始会话 ID（未加前缀） |
+| `channelRef` | 可选，带平台的会话引用；多数事件路径未填充，优先用 `getChannelRef(event)` |
+| `channelType` | `'group'` / `'private'` / `'channel'` |
+| `threadId` | Telegram 话题 ID |
+| `sender.userId` | 带平台前缀的用户 ID，如 `tg:u:123`、`qq:u:456` |
+| `sender.userName` | 用户名 |
+| `sender.isAdmin` / `isOwner` | 平台管理员 / 群主标记（视平台与事件路径而定） |
+| `message.id` | 消息 ID |
+| `message.ref` | 可选，带平台的消息引用 |
+| `message.text` | 文本内容（非文本片段可能被省略或占位） |
+| `message.segments` | 完整消息片段数组 |
+| `message.timestamp` | 毫秒时间戳 |
+| `message.quote` | 被引用的消息（若可解析） |
+| `raw` | 平台原始对象 |
+| `qq` / `tg` / `instance` | 当前实例的客户端与实例对象（若可用） |
 
-## Legacy：Koishi Session 深度解析
-
-### 完整的 Session 接口
-
-```typescript
-interface Session {
-  // === 基本信息 ===
-  platform: 'napgram';
-  selfId: string;                    // Bot 的 ID ('napgram')
-  timestamp: number;                 // 消息时间戳 (ms)
-  
-  // === 用户信息 ===
-  user: {
-    id: string;                      // 'qq:u:123' | 'tg:u:456'
-    name: string;                    // 用户昵称
-  };
-  userId: string;                    // 同 user.id
-  username: string;                  // 同 user.name
-  
-  // === 群组/频道信息 ===
-  guild: { id: string };             // 群组 ID
-  guildId: string;                   // 同 guild.id
-  channel: { id: string };           // 频道 ID
-  channelId: string;                 // 同 channel.id
-  
-  // === 消息信息 ===
-  message: {
-    id: string;                      // 消息 ID
-    content: string;                 // 纯文本内容
-  };
-  messageId: string;                 // 同 message.id
-  content: string;                   // 同 message.content
-  
-  // === NapGram 扩展 ===
-  referrer: {
-    napgram: {
-      instanceId: number;            // 实例 ID
-      threadId: number | null;       // TG 话题 ID (仅 TG)
-      platform: 'qq' | 'tg';         // 消息来源平台
-    };
-  };
-  
-  // === Bot 对象 ===
-  bot: {
-    platform: 'napgram';
-    selfId: string;
-    adapter: NapGramAdapter;         // 可调用 adapter.call()
-  };
-  
-  // === 方法 ===
-  send(content: string | Element): Promise<void>;
-}
-```
-
-### 获取实例和平台信息
+### 回复、发送与撤回
 
 ```typescript
-ctx.on('message', async (session) => {
-  const instanceId = session.referrer?.napgram?.instanceId ?? 0;
-  const platform = session.referrer?.napgram?.platform;
-  const threadId = session.referrer?.napgram?.threadId;
-  
-  console.log(`实例 ${instanceId} 的 ${platform} 消息`);
-  
-  if (platform === 'tg' && threadId) {
-    console.log(`来自 TG 话题 ${threadId}`);
-  }
-});
-```
+ctx.on('message', async (event) => {
+  // 回复当前消息
+  await event.reply('pong')
 
-### 解析 channelId 和 userId
+  // 发送到当前会话（不引用原消息）
+  await event.send('另一条消息')
 
-```typescript
-function parseChannelId(channelId: string) {
-  // 'qq:g:123456' -> { platform: 'qq', type: 'g', id: '123456' }
-  // 'tg:c:-1001234567890' -> { platform: 'tg', type: 'c', id: '-1001234567890' }
-  const [platform, type, ...idParts] = channelId.split(':');
-  return { platform, type, id: idParts.join(':') };
-}
-
-function parseUserId(userId: string) {
-  // 'qq:u:123456' -> { platform: 'qq', type: 'u', id: '123456' }
-  // 'tg:u:987654321' -> { platform: 'tg', type: 'u', id: '987654321' }
-  const [platform, type, id] = userId.split(':');
-  return { platform, type, id };
-}
-```
-
----
-
-## 消息处理模式
-
-### 1. 简单关键词匹配
-
-```typescript
-export function apply(ctx: Context) {
-  ctx.on('message', async (session) => {
-    const text = session.content.toLowerCase();
-    
-    if (text.includes('帮助') || text.includes('help')) {
-      await session.send('可用命令：/start, /help, /status');
-    }
-  });
-}
-```
-
-### 2. 正则表达式匹配
-
-```typescript
-export function apply(ctx: Context) {
-  ctx.on('message', async (session) => {
-    const text = session.content;
-    
-    // 匹配 "天气 北京"
-    const weatherMatch = text.match(/^天气\s+(.+)$/);
-    if (weatherMatch) {
-      const city = weatherMatch[1];
-      await session.send(`正在查询 ${city} 的天气...`);
-      // 调用天气 API...
-    }
-    
-    // 匹配 "@用户 消息"
-    const atMatch = text.match(/^@(\S+)\s+(.+)$/);
-    if (atMatch) {
-      const target = atMatch[1];
-      const message = atMatch[2];
-      await session.send(`转发给 ${target}: ${message}`);
-    }
-  });
-}
-```
-
-### 3. 命令解析器
-
-```typescript
-interface Command {
-  name: string;
-  args: string[];
-  options: Record<string, string>;
-}
-
-function parseCommand(text: string, prefix: string = '!'): Command | null {
-  if (!text.startsWith(prefix)) return null;
-  
-  const parts = text.slice(prefix.length).trim().split(/\s+/);
-  const name = parts[0];
-  const rest = parts.slice(1);
-  
-  const args: string[] = [];
-  const options: Record<string, string> = {};
-  
-  for (let i = 0; i < rest.length; i++) {
-    if (rest[i].startsWith('--')) {
-      const key = rest[i].slice(2);
-      const value = rest[i + 1] && !rest[i + 1].startsWith('--') ? rest[i + 1] : 'true';
-      options[key] = value;
-      if (value !== 'true') i++;
-    } else {
-      args.push(rest[i]);
-    }
-  }
-  
-  return { name, args, options };
-}
-
-export function apply(ctx: Context, config: Config) {
-  ctx.on('message', async (session) => {
-    const cmd = parseCommand(session.content, config.prefix);
-    if (!cmd) return;
-    
-    switch (cmd.name) {
-      case 'echo':
-        await session.send(cmd.args.join(' '));
-        break;
-      
-      case 'info':
-        const verbose = cmd.options.verbose === 'true';
-        await session.send(verbose ? '详细信息...' : '简要信息');
-        break;
-    }
-  });
-}
-```
-
-### 4. 过滤器与中间件
-
-```typescript
-export function apply(ctx: Context, config: Config) {
-  // 仅处理特定实例
-  ctx.on('message', async (session) => {
-    if (session.referrer?.napgram?.instanceId !== 0) return;
-    // 处理实例 0 的消息
-  });
-  
-  // 仅处理 QQ 消息
-  ctx.on('message', async (session) => {
-    if (session.referrer?.napgram?.platform !== 'qq') return;
-    // 处理 QQ 消息
-  });
-  
-  // 仅处理特定群组
-  ctx.on('message', async (session) => {
-    if (session.channelId !== 'qq:g:123456') return;
-    // 处理特定群组
-  });
-  
-  // 使用 Koishi 内置过滤器
-  ctx.guild('qq:g:123456').on('message', async (session) => {
-    // 仅处理群 123456
-  });
-}
-```
-
----
-
-## Legacy：与 Gateway 交互（Koishi v1）
-
-本节仅适用于早期 Koishi WebSocket Gateway 方案；原生插件不需要 Gateway。
-
-协议参考见：[Legacy：Gateway 协议（Koishi v1，废弃）](Reference-Gateway-Protocol)
-
-### 直接调用 Gateway Actions
-
-```typescript
-export function apply(ctx: Context) {
-  ctx.on('message', async (session) => {
-    if (!session.content.includes('测试')) return;
-    
-    const adapter = session.bot.adapter as any;
-    const instanceId = session.referrer?.napgram?.instanceId || 0;
-    
-    try {
-      // 发送消息
-      const result = await adapter.call('message.send', {
-        channelId: session.channelId,
-        segments: [
-          { type: 'text', data: { text: 'Hello from Gateway!' } },
-          { type: 'at', data: { userId: session.userId } },
-        ],
-      }, instanceId);
-      
-      console.log('消息已发送:', result.messageId);
-    } catch (error) {
-      console.error('发送失败:', error);
-    }
-  });
-}
-```
-
-### 构建复杂的 Segments
-
-```typescript
-async function sendRichMessage(adapter: any, channelId: string, instanceId: number) {
-  await adapter.call('message.send', {
-    channelId,
-    segments: [
-      // 文本
-      { type: 'text', data: { text: '这是一条复杂消息:\n' } },
-      
-      // @ 用户
-      { type: 'at', data: { userId: 'qq:u:123', name: 'Alice' } },
-      { type: 'text', data: { text: ' ' } },
-      
-      // 回复某消息
-      { type: 'reply', data: { messageId: 'qq:m:456' } },
-      
-      // 图片
-      { type: 'image', data: { url: 'https://example.com/image.jpg' } },
-      
-      // 视频
-      { type: 'video', data: { url: 'https://example.com/video.mp4' } },
-    ],
-  }, instanceId);
-}
-```
-
----
-
-## 状态管理
-
-### 1. 使用内存存储
-
-```typescript
-interface UserState {
-  step: number;
-  data: any;
-}
-
-const userStates = new Map<string, UserState>();
-
-export function apply(ctx: Context) {
-  ctx.on('message', async (session) => {
-    const userId = session.userId;
-    let state = userStates.get(userId);
-    
-    if (!state) {
-      state = { step: 0, data: {} };
-      userStates.set(userId, state);
-    }
-    
-    switch (state.step) {
-      case 0:
-        await session.send('请输入你的名字:');
-        state.step = 1;
-        break;
-      
-      case 1:
-        state.data.name = session.content;
-        await session.send('请输入你的年龄:');
-        state.step = 2;
-        break;
-      
-      case 2:
-        state.data.age = parseInt(session.content);
-        await session.send(`你好 ${state.data.name}，你今年 ${state.data.age} 岁`);
-        userStates.delete(userId);
-        break;
-    }
-  });
-}
-```
-
-### 2. 使用文件持久化
-
-```typescript
-import fs from 'node:fs/promises';
-import path from 'node:path';
-
-const STORAGE_DIR = '/app/data/my-plugin';
-
-async function saveData(key: string, data: any) {
-  await fs.mkdir(STORAGE_DIR, { recursive: true });
-  const filePath = path.join(STORAGE_DIR, `${key}.json`);
-  await fs.writeFile(filePath, JSON.stringify(data, null, 2), 'utf8');
-}
-
-async function loadData<T>(key: string): Promise<T | null> {
+  // 撤回触发本事件的消息（部分平台/路径可用）
   try {
-    const filePath = path.join(STORAGE_DIR, `${key}.json`);
-    const content = await fs.readFile(filePath, 'utf8');
-    return JSON.parse(content);
+    await event.recall()
   } catch {
-    return null;
+    // 当前路径可能未实现 recall
   }
-}
+})
+```
 
-export function apply(ctx: Context) {
-  ctx.on('message', async (session) => {
-    if (session.content === '保存') {
-      await saveData(session.userId, { lastSeen: Date.now() });
-      await session.send('数据已保存');
-    }
-    
-    if (session.content === '加载') {
-      const data = await loadData(session.userId);
-      if (data) {
-        await session.send(`上次活跃: ${new Date(data.lastSeen).toLocaleString()}`);
-      }
-    }
-  });
+需要发送到**其他会话**时，用 `getChannelRef(event)` 得到带前缀的 `channelId`，再调用 `ctx.message.send`：
+
+```typescript
+import { getChannelRef } from '@napgram/sdk'
+
+const channelId = getChannelRef(event)
+if (channelId) {
+  await ctx.message.send({
+    instanceId: event.instanceId,
+    channelId,
+    content: '来自插件的通知',
+    threadId: event.threadId,
+  })
 }
 ```
 
-## 异步与并发控制
+`ctx.message.send` 要求 `qq:group:<id>`、`qq:private:<id>` 或 `tg:<chatId>` 形式的前缀；直接把 `event.channelId` 传进去通常会被拒绝。
 
-### 1. 防抖（Debounce）
+---
+
+## 消息片段
+
+`message.segments` 与 `reply` / `send` / `ctx.message.send` 使用统一的片段结构：
+
+| 类型 | 结构 |
+|------|------|
+| `text` | `{ type: 'text', data: { text: string } }` |
+| `at` | `{ type: 'at', data: { userId: string, userName?: string } }` |
+| `reply` | `{ type: 'reply', data: { messageId: string } }` |
+| `image` | `{ type: 'image', data: { url?: string, file?: string, base64?: string } }` |
+| `video` | `{ type: 'video', data: { url?: string, file?: string } }` |
+| `audio` | `{ type: 'audio', data: { url?: string, file?: string } }` |
+| `file` | `{ type: 'file', data: { url?: string, file?: string, name?: string } }` |
+| `forward` | `{ type: 'forward', data: { messages: ForwardMessage[] } }` |
+| `face` | `{ type: 'face', data: { id: string, text?: string } }` |
+| `raw` | `{ type: 'raw', data: { platform, content } }` |
+
+> 各平台对富媒体片段的转换能力不同。文本与 `at` 最稳定；图片、文件、转发等请在目标平台实测后再依赖。
+
+---
+
+## 命令
+
+### 注册命令
 
 ```typescript
-function debounce<T extends (...args: any[]) => any>(
-  fn: T,
-  delay: number
-): (...args: Parameters<T>) => void {
-  let timer: NodeJS.Timeout | null = null;
-  
-  return (...args: Parameters<T>) => {
-    if (timer) clearTimeout(timer);
-    timer = setTimeout(() => fn(...args), delay);
-  };
-}
+import { ensureArgs } from '@napgram/sdk'
 
-export function apply(ctx: Context) {
-  const handleSearch = debounce(async (session: any, query: string) => {
-    await session.send(`搜索: ${query}`);
-    // 执行搜索...
-  }, 1000);
-  
-  ctx.on('message', async (session) => {
-    if (session.content.startsWith('搜索 ')) {
-      const query = session.content.slice(3);
-      handleSearch(session, query);
-    }
-  });
-}
+ctx.command({
+  name: 'echo',
+  aliases: ['e'],
+  description: '重复一段文本',
+  usage: '/echo <文本>',
+  handler: async (event, args) => {
+    if (!await ensureArgs(event, args, 1, '用法: /echo <文本>')) return
+    await event.reply(args.join(' '))
+  },
+})
 ```
 
-### 2. 限流（Rate Limiting）
+- `name` 不含前缀；`/help` 注册为 `name: 'help'`
+- `args` 已按空白切分，不含命令名
+- 命令由主程序的 `CommandsFeature` 统一分发，插件注册后无需自行解析前缀
+
+### 权限
 
 ```typescript
-class RateLimiter {
-  private requests = new Map<string, number[]>();
-  
-  constructor(
-    private maxRequests: number,
-    private windowMs: number
-  ) {}
-  
-  checkLimit(key: string): boolean {
-    const now = Date.now();
-    const timestamps = this.requests.get(key) || [];
-    
-    // 清理过期记录
-    const valid = timestamps.filter(t => now - t < this.windowMs);
-    
-    if (valid.length >= this.maxRequests) {
-      return false;
-    }
-    
-    valid.push(now);
-    this.requests.set(key, valid);
-    return true;
-  }
-}
-
-export function apply(ctx: Context) {
-  const limiter = new RateLimiter(5, 60000); // 每分钟最多 5 次
-  
-  ctx.on('message', async (session) => {
-    if (!session.content.startsWith('!api')) return;
-    
-    if (!limiter.checkLimit(session.userId)) {
-      await session.send('请求过于频繁，请稍后再试');
-      return;
-    }
-    
-    // 处理 API 请求...
-  });
-}
+ctx.command({
+  name: 'clean',
+  description: '清理缓存',
+  permission: {
+    level: 2,          // MODERATOR
+    requireOwner: false,
+  },
+  handler: async (event) => {
+    await event.reply('已清理')
+  },
+})
 ```
 
-### 3. 队列处理
+- `permission.level`：所需最低等级，`0` 最高、`4` 最低
+- `permission.requireOwner`：是否要求实例所有者
+- `adminOnly: true`：兼容写法，等价于管理员级别要求
+- 命令分发器会读取 `permission`；若使用的 SDK 类型尚未声明该字段，可先用 `adminOnly`，或在本地扩展命令配置类型
+
+更完整的权限模型见 [权限管理系统](Guide-Permission-System) 与 [权限系统开发](Dev-Permission-System)。
+
+### 守卫与中间件
+
+SDK 提供一组与框架无关的包装函数：
 
 ```typescript
-class TaskQueue {
-  private queue: Array<() => Promise<void>> = [];
-  private running = false;
-  
-  async add(task: () => Promise<void>) {
-    this.queue.push(task);
-    if (!this.running) {
-      this.running = true;
-      await this.process();
-      this.running = false;
-    }
-  }
-  
-  private async process() {
-    while (this.queue.length > 0) {
-      const task = this.queue.shift()!;
-      try {
-        await task();
-      } catch (error) {
-        console.error('Task failed:', error);
-      }
-    }
-  }
-}
+import { createCommand, withCooldown, withErrorBoundary } from '@napgram/sdk'
 
-export function apply(ctx: Context) {
-  const queue = new TaskQueue();
-  
-  ctx.on('message', async (session) => {
-    if (!session.content.startsWith('!heavy')) return;
-    
-    queue.add(async () => {
-      await session.send('开始处理...');
-      // 执行耗时任务
-      await new Promise(resolve => setTimeout(resolve, 5000));
-      await session.send('处理完成!');
-    });
-  });
+ctx.command(createCommand({
+  name: 'announce',
+  description: '发布公告',
+  handler: async (event, args) => {
+    await event.reply(args.join(' '))
+  },
+}, {
+  platform: 'tg',
+  requireAdmin: true,
+  requireReply: false,
+  messages: {
+    wrongPlatform: '该命令仅支持 Telegram',
+    adminOnly: '需要管理员权限',
+  },
+}))
+```
+
+- `createCommand(config, options)` / `withCommandGuards(handler, options)`：平台、管理员、所有者、引用消息与异常保护
+- `withCooldown(handler, { durationMs })`：按用户/会话限流
+- `withErrorBoundary(handler, options)`：统一捕获异常并回复
+- `ensureArgs(event, args, min, message)`：参数数量校验
+- `parseArgs(args)`：解析 `--key value` / `--key=value` 形式的参数
+- `getReplyMessage(event)`：读取被引用的消息
+
+```typescript
+import { parseArgs } from '@napgram/sdk'
+
+handler: async (event, rawArgs) => {
+  const { args, flags } = parseArgs(rawArgs)
+  const verbose = flags.verbose === true || flags.verbose === 'true'
+  await event.reply(verbose ? JSON.stringify(args) : args.join(' '))
 }
 ```
 
 ---
 
-## 错误处理
-
-### 1. Try-Catch 包装
+## 其他事件
 
 ```typescript
-export function apply(ctx: Context) {
-  ctx.on('message', async (session) => {
-    try {
-      // 可能出错的代码
-      const result = await riskyOperation();
-      await session.send(`结果: ${result}`);
-    } catch (error) {
-      console.error('操作失败:', error);
-      await session.send('抱歉，操作失败了，请稍后重试');
-    }
-  });
-}
+ctx.on('friend-request', async (event) => {
+  await event.approve()
+  // 或 await event.reject('暂不接受好友申请')
+})
+
+ctx.on('group-request', async (event) => {
+  if (event.subType === 'invite') {
+    await event.approve()
+  } else {
+    await event.reject('需要管理员审核')
+  }
+})
+
+ctx.on('notice', async (event) => {
+  ctx.logger.info({ type: event.noticeType }, 'notice received')
+})
+
+ctx.on('instance-status', async (event) => {
+  if (event.status === 'error') {
+    ctx.logger.warn({ instanceId: event.instanceId, error: event.error }, 'instance error')
+  }
+})
+
+ctx.on('plugin-reload', async (event) => {
+  ctx.logger.info(`plugin reloaded: ${event.pluginId}`)
+})
 ```
 
-### 2. 全局错误处理
+所有 `ctx.on` 返回 `EventSubscription`，可调用 `unsubscribe()` 取消订阅（通常在 `onUnload` 中做）。
+
+---
+
+## 数据存储
+
+### 键值存储
 
 ```typescript
-export function apply(ctx: Context) {
-  const originalOn = ctx.on.bind(ctx);
-  
-  ctx.on = ((event: string, listener: any) => {
-    const wrappedListener = async (...args: any[]) => {
-      try {
-        return await listener(...args);
-      } catch (error) {
-        console.error(`[${name}] Error in ${event}:`, error);
-        // 可以发送通知给管理员
-      }
-    };
-    return originalOn(event, wrappedListener);
-  }) as any;
-  
-  // 注册监听器
-  ctx.on('message', async (session) => {
-    // 自动包装了错误处理
-  });
-}
+type Settings = { greeting: string }
+
+const settings = await ctx.storage.get<Settings>('settings')
+await ctx.storage.set<Settings>('settings', { greeting: 'hello' })
+await ctx.storage.delete('settings')
+
+const keys = await ctx.storage.keys()
+```
+
+实现位于 `${DATA_DIR}/plugins-data/<插件 ID>/<key>.json`：
+
+- 每个插件独立目录
+- 文件名中的非字母数字字符会被替换为 `-`
+- 值以 JSON 保存，适合配置、计数、小型状态
+
+### 数据库
+
+`ctx.database` 是 Drizzle 客户端（存在数据库时可用）：
+
+```typescript
+import { eq } from 'drizzle-orm'
+import { sql } from 'drizzle-orm'
+
+const db = ctx.database as any
+
+await db.execute(sql`
+  CREATE TABLE IF NOT EXISTS "my_plugin_records" (
+    "id" SERIAL PRIMARY KEY,
+    "userId" VARCHAR(100) NOT NULL,
+    "createdAt" TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  )
+`)
+```
+
+插件表需要**自行迁移**。主仓库的 `drizzle-kit` 配置只包含核心表与内置权限插件表，不会自动收集外部插件的 schema。推荐做法：
+
+- 在 `install()` 中执行幂等 SQL（`CREATE TABLE IF NOT EXISTS`），参考 `permission-management` 插件的 `001_initial.sql`
+- 或随插件提供 SQL 文件，让运维在升级时手动执行
+
+---
+
+## Web 路由
+
+插件可以挂载 Fastify 路由，供管理界面或外部系统调用：
+
+```typescript
+ctx.web.registerRoutes((app) => {
+  app.get('/api/my-plugin/status', async () => ({
+    ok: true,
+    plugin: ctx.pluginId,
+  }))
+
+  app.post('/api/my-plugin/action', async (request, reply) => {
+    // 自定义鉴权；主程序不会自动为插件路由加管理员校验
+    const token = request.headers.authorization
+    if (token !== `Bearer ${process.env.MY_PLUGIN_TOKEN}`) {
+      return reply.code(401).send({ error: 'unauthorized' })
+    }
+    return { done: true }
+  })
+})
+```
+
+> 路由直接注册在主 Fastify 应用上。涉及管理操作时请自行实现鉴权，不要假设路由天然受保护。
+
+---
+
+## 日志
+
+```typescript
+ctx.logger.debug('debug')
+ctx.logger.info('info')
+ctx.logger.warn('warn')
+ctx.logger.error('error', error)
+```
+
+日志自动带插件 ID 前缀。需要自定义前缀时可使用：
+
+```typescript
+import { createPluginLogger } from '@napgram/sdk'
+
+const log = createPluginLogger(ctx, 'sync')
+log.info('started')
 ```
 
 ---
 
-## 测试与调试
+## 生命周期
 
-### 1. 日志最佳实践
+| 阶段 | 行为 |
+|------|------|
+| 加载 | 读取模块默认导出，校验 `id`/`version`，调用 `install(ctx, config)` |
+| 运行 | 事件、命令、路由、定时器开始工作 |
+| 重载 | 调用 `reload()` 与 `onReload` 回调，然后重新执行加载流程 |
+| 卸载 | 调用 `onUnload` 回调、`uninstall()`，取消事件订阅 |
 
 ```typescript
-export function apply(ctx: Context, config: Config) {
-  const logger = {
-    debug: (...args: any[]) => console.debug(`[${name}]`, ...args),
-    info: (...args: any[]) => console.info(`[${name}]`, ...args),
-    warn: (...args: any[]) => console.warn(`[${name}]`, ...args),
-    error: (...args: any[]) => console.error(`[${name}]`, ...args),
-  };
-  
-  ctx.on('message', async (session) => {
-    logger.debug('Received message:', {
-      userId: session.userId,
-      channelId: session.channelId,
-      content: session.content.slice(0, 100),
-    });
-    
-    try {
-      // 处理逻辑
-      logger.info('Message processed successfully');
-    } catch (error) {
-      logger.error('Failed to process message:', error);
-    }
-  });
+async install(ctx) {
+  const timer = setInterval(() => {
+    ctx.logger.debug('tick')
+  }, 60_000)
+
+  ctx.onReload(async () => {
+    ctx.logger.info('reloading')
+  })
+
+  ctx.onUnload(() => {
+    clearInterval(timer)
+  })
 }
 ```
 
-### 2. 模拟 Session
+请在 `onUnload` 中清理定时器、文件句柄、WebSocket 等资源，避免热重载后重复执行。
+
+---
+
+## 测试
+
+插件逻辑建议拆成可直接调用的函数，再在 `install` 中注册，便于使用 `bun test` 进行单元测试：
 
 ```typescript
-function createMockSession(data: Partial<any>): any {
-  return {
-    platform: 'napgram',
-    selfId: 'napgram',
-    userId: 'qq:u:123',
-    channelId: 'qq:g:456',
-    content: 'test message',
-    timestamp: Date.now(),
-    referrer: {
-      napgram: {
-        instanceId: 0,
-        platform: 'qq',
-        threadId: null,
-      },
+// handlers.ts
+import type { MessageEvent } from '@napgram/sdk'
+
+export async function handlePing(event: MessageEvent) {
+  if (event.message.text === 'ping') {
+    await event.reply('pong')
+  }
+}
+```
+
+```typescript
+// handlers.test.ts
+import { describe, expect, test, mock } from 'bun:test'
+import type { MessageEvent } from '@napgram/sdk'
+import { handlePing } from './handlers'
+
+function createEvent(text: string) {
+  const reply = mock(async () => ({ messageId: '1', timestamp: Date.now() }))
+  const event = {
+    eventId: 'e1',
+    instanceId: 0,
+    platform: 'tg',
+    channelId: '-100123',
+    channelType: 'group',
+    sender: { userId: 'tg:u:1', userName: 'tester' },
+    message: {
+      id: '1',
+      text,
+      segments: [{ type: 'text', data: { text } }],
+      timestamp: Date.now(),
     },
-    send: async (content: string) => {
-      console.log('Mock send:', content);
-    },
-    ...data,
-  };
+    raw: {},
+    reply,
+    send: reply,
+    recall: mock(async () => {}),
+  } as unknown as MessageEvent
+
+  return { event, reply }
 }
 
-// 测试用例
-async function testPlugin() {
-  const mockCtx = {
-    on: (event: string, handler: any) => {
-      if (event === 'message') {
-        const session = createMockSession({
-          content: 'hello',
-        });
-        handler(session);
-      }
-    },
-  };
-  
-  apply(mockCtx as any, { enabled: true, prefix: '!' });
-}
+describe('handlePing', () => {
+  test('replies pong to ping', async () => {
+    const { event, reply } = createEvent('ping')
+    await handlePing(event)
+    expect(reply).toHaveBeenCalledWith('pong')
+  })
+
+  test('ignores other text', async () => {
+    const { event, reply } = createEvent('hello')
+    await handlePing(event)
+    expect(reply).not.toHaveBeenCalled()
+  })
+})
 ```
 
----
-
-## 性能优化
-
-### 1. 避免阻塞
-
-```typescript
-// ❌ 不好: 阻塞主线程
-ctx.on('message', async (session) => {
-  const result = heavyComputation(); // 同步耗时操作
-  await session.send(result);
-});
-
-// ✅ 好: 使用 Worker Threads 或异步
-ctx.on('message', async (session) => {
-  session.send('正在计算，请稍候...');
-  
-  // 在后台执行
-  setTimeout(async () => {
-    const result = await heavyComputationAsync();
-    await session.send(result);
-  }, 0);
-});
-```
-
-### 2. 缓存结果
-
-```typescript
-const cache = new Map<string, { data: any; expiry: number }>();
-
-async function getCachedData(key: string, ttl: number, fetcher: () => Promise<any>) {
-  const now = Date.now();
-  const cached = cache.get(key);
-  
-  if (cached && cached.expiry > now) {
-    return cached.data;
-  }
-  
-  const data = await fetcher();
-  cache.set(key, { data, expiry: now + ttl });
-  return data;
-}
-
-export function apply(ctx: Context) {
-  ctx.on('message', async (session) => {
-    if (session.content === '天气') {
-      const weather = await getCachedData(
-        'weather:beijing',
-        5 * 60 * 1000, // 5 分钟
-        () => fetchWeather('beijing')
-      );
-      await session.send(weather);
-    }
-  });
-}
-```
-
----
-
-## 发布到 Marketplace
-
-推荐直接使用 `napgram-plugin-template/` 的构建与打包脚本，它会产出 NapGram Marketplace 需要的 zip/tgz 包与索引片段。
-
-### 1. 构建与打包（推荐）
+运行：
 
 ```bash
-# 编译
-pnpm build
-
-# 打包为 zip/tgz（二选一）
-pnpm pack:zip
-pnpm pack:tgz
-
-# 生成 marketplace 索引片段
-pnpm marketplace:snippet
+bun test
+bun run type-check
 ```
 
-### 2. 计算 SHA256（可选/用于索引校验）
+---
+
+## 调试
+
+### 本地加载
+
+1. 将构建产物放到 `DATA_DIR/plugins/local/`（或 `PLUGINS_DIR` 指定目录）
+2. 在 `plugins.yaml` 中添加条目，或使用模板的 `install-local.sh`
+3. 重启 NapGram，或调用管理 API 重载
 
 ```bash
-sha256sum release/*.tgz
-sha256sum release/*.zip
+# 全量重载
+curl -X POST http://localhost:8080/api/admin/plugins/reload \
+  -H "Authorization: Bearer $ADMIN_TOKEN"
+
+# 单个插件重载
+curl -X POST http://localhost:8080/api/admin/plugins/my-plugin/reload \
+  -H "Authorization: Bearer $ADMIN_TOKEN"
+
+# 查看加载状态与失败原因
+curl http://localhost:8080/api/admin/plugins/status \
+  -H "Authorization: Bearer $ADMIN_TOKEN"
 ```
 
-### 3. 创建 Marketplace Entry
+### 常见问题
+
+| 现象 | 检查项 |
+|------|--------|
+| 插件未加载 | 文件是否在 `DATA_DIR` 下；`module` 是否指向构建产物；是否在 `plugins.yaml` 中启用 |
+| `.ts` 插件无法加载 | 是否设置 `PLUGINS_ALLOW_TS=1`（仅开发） |
+| 命令不可用 | 插件是否加载成功；命令名是否与调用一致；权限是否足够 |
+| 发送消息报前缀错误 | `ctx.message.send` 的 `channelId` 必须是 `qq:group:` / `qq:private:` / `tg:` 前缀，使用 `getChannelRef(event)` |
+| 热重载后重复执行 | 定时器与监听器是否在 `onUnload` 中清理 |
+
+---
+
+## 打包与发布
+
+模板已提供完整脚本：
+
+```bash
+# 构建
+bun run build
+
+# 打包（二选一）
+bun run pack:zip
+bun run pack:tgz
+
+# 校验插件清单
+bun run validate
+
+# 生成 Marketplace 索引片段
+bun run marketplace:snippet
+```
+
+产物位于 `release/`。索引条目示例：
 
 ```json
 {
   "id": "my-plugin",
-  "name": "My Awesome Plugin",
+  "name": "My Plugin",
   "versions": [
     {
       "version": "1.0.0",
       "entry": {
         "type": "file",
-        "path": "./dist/index.js"
+        "path": "./dist/index.mjs"
       },
       "dist": {
         "type": "tgz",
         "url": "https://example.com/plugins/my-plugin-1.0.0.tgz",
-        "sha256": "abc123..."
+        "sha256": "…"
       },
       "permissions": {
         "network": ["api.example.com"],
@@ -905,11 +661,16 @@ sha256sum release/*.zip
 }
 ```
 
+`permissions` 字段用于展示与后续规划，当前运行时不会据此拦截。
+
+Marketplace 索引的添加、刷新与安装流程见 [运维：插件配置](Operations-Plugins#marketplace)。
+
 ---
 
-## 相关资源
+## 相关文档
 
-- [插件系统架构](Guide-Plugin-System) - 系统概览
-- [Legacy：Gateway 协议（Koishi v1，废弃）](Reference-Gateway-Protocol) - 协议详细说明
-- [Legacy：Koishi 文档](https://koishi.chat/api/core/) - Koishi API 参考
-- [运维: 插件配置](Operations-Plugins) - 环境变量配置
+- [插件系统架构](Guide-Plugin-System) - 运行时、加载顺序与内置插件
+- [运维：插件配置](Operations-Plugins) - `plugins.yaml`、目录结构与 Market 安装
+- [权限管理系统](Guide-Permission-System) - 权限等级与命令权限
+- [权限系统开发](Dev-Permission-System) - `PermissionService` API
+- [开发指南](Guide-Development) - 仓库结构与 Bun 工具链

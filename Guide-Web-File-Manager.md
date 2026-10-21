@@ -348,7 +348,7 @@ FileManager/
 
 ### 后端架构
 
-**框架**: Fastify (Node.js)
+**框架**: Fastify（运行于 Bun）
 
 **核心功能**:
 - 路径安全验证

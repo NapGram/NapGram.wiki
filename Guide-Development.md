@@ -1,45 +1,99 @@
 # 本地开发
 
-本项目使用 pnpm workspace，后端位于 `../../main/`，前端构建产物位于 `../../web/dist/`（镜像会打包该目录）。
+NapGram 使用 **Bun workspace**（不是 pnpm/npm）。要求 Bun 1.4+。
 
-## 后端开发（main）
+## 初始化
 
-1. 安装依赖（仓库根目录）
+```bash
+git clone https://github.com/NapGram/NapGram.git
+cd NapGram
+bun install
+```
 
-   - `pnpm install`
+## 环境变量
 
-2. 配置环境变量
+在仓库根目录或 `main/` 下准备环境变量（shell export、`.env` 或容器配置均可）：
 
-   - 通过你的启动方式配置环境变量（例如 compose 的 `environment:`、容器平台的 env 配置、或本地 shell 导出）
+```bash
+export TG_API_ID=123456
+export TG_API_HASH=your_hash
+export TG_BOT_TOKEN=your_token
+export DATABASE_URL=postgresql://postgres:password@localhost:5432/napgram
+export ADMIN_TOKEN=dev-token
+export LOG_LEVEL=debug
+```
 
-3. 启动开发模式
+完整变量见 [配置与环境变量](Guide-Configuration)。
 
-   - `pnpm --filter @napgram/core run dev`
+## 启动开发模式
 
-该命令等价于 `tsx watch --env-file=<your-env-file> src/index.ts`（见 `main/package.json`）。
+```bash
+cd main
+bun run dev          # bun --watch src/index.ts
+```
 
-## 数据库与 Prisma
+或从仓库根目录：
 
-- 生成客户端：`pnpm --filter @napgram/core exec prisma generate`
-- 推送 schema（开发环境常用）：`pnpm --filter @napgram/core exec prisma db push`
-- 迁移部署（生产环境常用）：`pnpm --filter @napgram/core exec prisma migrate deploy`
+```bash
+bun run --cwd main dev
+```
 
-schema 位于：`../../main/prisma/schema.prisma`。
+Web 控制台源码不在主仓库；如需前端联调，将 `napgram-ui-dist` 构建产物放到 `web/dist`，或设置 `UI_PROXY` 指向 Vite 开发服务器。
 
-## Docker 联调（可选）
+## 数据库（Drizzle）
 
-如果你用 Docker 做开发联调：请自行编写/维护开发用的 `docker-compose.yml`（本仓库不再提供/跟踪示例）。
+Schema 位于 `packages/clients/database/src/schema/main.ts`，迁移文件位于 `main/tools/drizzle/`。
 
-## 测试
+`drizzle.config.ts` 读取的是**编译后的 schema**（`packages/clients/database/dist/schema`），因此生成迁移前先构建：
 
-- `pnpm --filter @napgram/core test`
+```bash
+bun --dir packages/clients/database run build
 
-## 插件系统重构
+# 应用迁移（需要 DATABASE_URL）
+DATABASE_URL=postgresql://... bun main/node_modules/.bin/drizzle-kit migrate \
+  --config main/tools/drizzle.config.ts
 
-NapGram 正在进行原生插件系统重构，目标是移除 Koishi 依赖，建立独立的插件生态。
+# 修改 schema 后生成迁移
+DATABASE_URL=postgresql://... bun main/node_modules/.bin/drizzle-kit generate \
+  --config main/tools/drizzle.config.ts
+```
 
-**开发进度追踪**: [插件重构日志](Dev-Plugin-Refactor-Log)
+> 容器启动时会自动执行迁移；本地开发也可直接运行上述命令。
 
-**相关文档**:
+## 构建
+
+```bash
+bun run build        # turbo run build
+```
+
+构建产物：`main/build/index.js`，启动：
+
+```bash
+cd main
+bun run start
+```
+
+## 检查与测试
+
+```bash
+bun run type-check   # turbo run type-check
+bun run lint         # turbo run lint + Bun-only 检查
+bun run test         # turbo run test
+```
+
+包级命令：
+
+```bash
+bun --dir main run test
+bun --dir packages/core/plugin-kit run test
+bun --dir packages/sdk run build
+```
+
+> 部分集成测试需要可用的 PostgreSQL 与已应用的迁移。
+
+## 插件开发
+
 - [插件系统架构](Guide-Plugin-System)
 - [插件开发指南](Guide-Plugin-Development)
+- [插件配置与迁移](Dev-Plugin-Config-Migration)
+- 模板仓库：[napgram-plugin-template](https://github.com/NapGram/napgram-plugin-template)

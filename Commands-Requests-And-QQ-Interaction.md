@@ -10,7 +10,7 @@
 ## 📋 前提条件
 
 - ✅ 已启动 Telegram 端和QQ端的连接
-- ✅ 已完成数据库迁移（`npx prisma migrate deploy`）
+- ✅ 数据库已就绪（容器启动时会自动执行 Drizzle 迁移）
 - ✅ Bot 账号在 QQ 中拥有相应权限
 - ✅ Telegram 聊天已绑定到对应的 QQ 群（QQ交互命令）
 

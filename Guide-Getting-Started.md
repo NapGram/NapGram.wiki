@@ -1,6 +1,6 @@
 # 快速开始
 
-本页以「Docker Compose 部署」为主线，尽量用最少步骤跑起来 NapGram。
+本页以 Docker Compose 为主线，用最少的步骤把 NapGram 跑起来。
 
 ## 前置条件
 
@@ -12,35 +12,62 @@
 
 ## 部署（推荐：docker compose）
 
-1. 获取项目并准备配置文件
+1. 获取仓库并复制示例配置
 
-   - 本仓库不再提供/跟踪示例 compose 或本地 env 配置文件，请自行准备 `docker-compose.yml` 与环境变量配置
+   ```bash
+   git clone https://github.com/NapGram/NapGram.git
+   cd NapGram
+   cp compose.example.yaml docker-compose.yml
+   ```
 
-2. 必填配置（最小集合）
+2. 编辑 `docker-compose.yml`
 
-   - `NAPCAT_WS_URL`：NapCat WebSocket 地址（例：`ws://napcat:3001`）
-   - `DATABASE_URL`：Postgres 连接串（例：`postgresql://napgram_user:***@postgres:5432/napgram`）
-   - `TG_API_ID` / `TG_API_HASH` / `TG_BOT_TOKEN`
-   - `WEB_ENDPOINT`：对外可访问的 NapGram URL（用于媒体/头像等链接；例：`http://localhost:8080`）
+   至少修改以下环境变量：
 
-3. 媒体挂载（强烈建议）
+   - `TG_API_ID` / `TG_API_HASH` / `TG_BOT_TOKEN`：Telegram 必填项
+   - `DATABASE_URL`：Postgres 连接串，需与 `postgres` 服务的库名/用户/密码一致
+   - `ADMIN_TOKEN`：固定一个强随机字符串（未设置时容器会生成临时 token，重启后变化）
+   - `WEB_ENDPOINT`：Telegram 客户端可访问的 NapGram 地址（媒体/头像链接会用到）
 
-   NapGram 会读取 NapCat 的 QQ 数据目录来获取媒体文件。请在 `docker-compose.yml` 中把 NapCat 的数据目录挂载到容器内的 `/app/.config/QQ`。
+3. 挂载 NapCat 数据目录（强烈建议）
+
+   NapGram 会读取 NapCat 的 QQ 数据目录获取媒体文件。把 NapCat 数据目录挂载到容器内 `/app/.config/QQ`：
+
+   ```yaml
+   volumes:
+     - ./data:/app/data
+     - /path/to/napcat/data:/app/.config/QQ
+   ```
 
 4. 启动
 
-   - 首次启动需要初始化 Prisma：容器通常会执行 `prisma migrate deploy` 或 `prisma db push`（取决于你的启动命令/镜像）
-   - 启动完成后访问 `http://<host>:8080/`
+   ```bash
+   docker compose pull
+   docker compose up -d
+   docker compose logs -f napgram
+   ```
 
-## 登录管理后台（ADMIN_TOKEN）
+   容器 entrypoint 会自动执行 Drizzle 迁移（`main/tools/run-drizzle-migrations.sh`），成功后启动 `main/build/index.js`。
 
-- `ADMIN_TOKEN` 未设置时，启动日志会输出一个**临时** token（重启会变化）。
-- 设置了 `ADMIN_TOKEN` 后，可用固定 token 登录。
-- 登录入口：`http://<host>:8080/login`
-- API 调用：推荐使用 `Authorization: Bearer <token>`（详见 [认证 API](API-Auth)）。
+5. 打开控制台
+
+   - 地址：`http://<host>:8080/`
+   - 登录：使用 `ADMIN_TOKEN`（或启动日志中打印的临时 token）
+
+## 镜像标签
+
+- 稳定版（Release）：`latest` + `vX.Y.Z`
+- 开发版（每日构建）：`dev-latest` + `dev-YYYYMMDD`
+
+默认仓库：`registry.gitlab.com/magisk3171/napgram-ecosystem/napgram`，也可使用 GHCR 镜像。
+
+## 不使用 Docker 的本地运行
+
+见 [本地开发](Guide-Development)。核心步骤是 `bun install`、配置环境变量、`bun run build`，然后在 `main` 目录执行 `bun run start`。
 
 ## 下一步
 
 - 配置项详解：[配置与环境变量](Guide-Configuration)
 - 绑定与命令：[Telegram 命令参考](Guide-Commands)
 - Web 控制台能力：[Web 控制台](Guide-Web-Console)
+- 插件安装与配置：[插件运维配置](Operations-Plugins)
